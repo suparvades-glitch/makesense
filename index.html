@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="light only">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html{color-scheme:light only}
+:root{
+  --ink:#141414; --ink2:#3a3a3a; --mute:#7a776f; --line:#e4e1d9; --bg:#f3f1ec; --card:#ffffff;
+  --gold:#c9a24b; --gold2:#e8c468; --ok:#1f8a55; --okbg:#e5f4ec; --bad:#c63d3d; --badbg:#fbe9e9; --warn:#b7791f; --warnbg:#fdf3e1;
+  --r:16px; --sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2,h3,.ttl{font-family:Prompt,Sarabun,sans-serif;font-weight:600;margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;touch-action:manipulation}
+input,select,textarea{font-family:inherit;font-size:16px}
+img{max-width:100%}
+
+/* ---------- Top bar ---------- */
+#top{position:sticky;top:0;z-index:50;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+#top.hide{display:none}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand img{height:30px;width:auto;border-radius:6px;background:#fff}
+.wm{font-family:Prompt,Sarabun,sans-serif;font-weight:700;letter-spacing:.14em;font-size:15px;white-space:nowrap}
+.wm b{color:var(--gold2);font-weight:700}
+.brand small{color:#bdb8ad;font-size:12px;border-left:1px solid #444;padding-left:8px;white-space:nowrap}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.who .nm{font-size:13px;text-align:right;line-height:1.2;overflow:hidden}
+.who .nm span{display:block;color:var(--gold2);font-size:11px}
+.homebtn{background:var(--gold);color:#1a1405;border:0;border-radius:12px;height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;flex:none}
+.icobtn{background:#2a2a2a;border:0;color:#fff;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;flex:none}
+
+/* ---------- Layout (mobile portrait first) ---------- */
+#view{max-width:520px;margin:0 auto;padding:14px 14px calc(110px + var(--safe-b))}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.muted{color:var(--mute)} .small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center} .grow{flex:1;min-width:0}
+.btn{border:0;border-radius:14px;padding:15px 16px;min-height:54px;font-weight:700;background:var(--ink);color:#fff;width:100%;font-size:17px}
+.btn.gold{background:var(--gold);color:#1a1405}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.35}
+.btn.sm{padding:9px 14px;min-height:42px;font-size:15px;width:auto;border-radius:12px}
+.back{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:0;color:var(--ink);padding:0 22px 0 16px;margin:2px 0 14px;font-weight:800;font-size:18px;min-height:52px;min-width:120px;border-radius:16px;box-shadow:var(--sh)}
+body.staff .back{background:var(--bg);box-shadow:var(--raise)}
+body.staff .back:active{box-shadow:var(--inset)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eee;color:var(--ink2);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.bad{background:var(--badbg);color:var(--bad)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.acc{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:6px;color:#fff;background:#555}
+.acc-watsons{background:#0f8f8c}.acc-beautrium{background:#d14b86}.acc-eveandboy{background:#6b4bd1}
+.pageh{font-size:22px;margin:0 0 2px}
+
+/* ---------- Login ---------- */
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 50% -10%,#2b2b2b,#0e0e0e)}
+.login .box{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.login .logo{text-align:center;margin-bottom:20px}
+.login .logo img{max-height:70px}
+.login .logo .wm{color:var(--ink);font-size:26px}
+.login .logo .wm b{color:var(--gold)}
+.field{margin-bottom:12px}
+#lu{text-transform:uppercase}
+.linebar{position:relative;z-index:500;background:#111;color:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px;text-align:center}
+.linebar .btn{text-decoration:none;display:block}
+.remember{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--ink2);margin:4px 0 12px;cursor:pointer}
+.remember input{width:22px;height:22px;accent-color:var(--gold)}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--ink2)}
+.field input,.field select,.field textarea,.inp{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.inp:focus,.field input:focus{border-color:var(--gold)}
+
+/* ---------- Home ---------- */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 12px}
+.hello h2{font-size:21px}
+.statusbar{background:var(--ink);color:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.statusbar .dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.2);flex:none;animation:pulse 1.6s infinite}
+.statusbar .t{font-size:12px;color:#bdb8ad}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(61,220,132,0)}}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mini{background:#fff;border-radius:14px;padding:10px 6px;text-align:center;box-shadow:var(--sh)}
+.mini b{display:block;font-family:Prompt,Sarabun,sans-serif;font-size:24px}
+.mini span{font-size:12px;color:var(--mute)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink2);min-height:40px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;padding:14px 14px 14px 40px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.search svg{position:absolute;left:14px;top:16px}
+.grp{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.grp .acc{font-size:13px;padding:4px 10px}
+.store{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:14px 12px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer;border-left:4px solid transparent;min-height:72px}
+.store:active{transform:scale(.985)}
+.store.in{border-left-color:#3ddc84}.store.done{border-left-color:var(--gold)}
+.seq{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-family:Prompt,Sarabun,sans-serif;font-weight:600;font-size:14px;flex:none}
+.store .nm{font-weight:700;line-height:1.3}
+.store .sub{font-size:12px;color:var(--mute);margin-top:3px}
+.dist{font-size:12px;font-weight:700;color:var(--ink2);text-align:right;white-space:nowrap}
+
+/* ---------- Store ---------- */
+.shead h2{font-size:20px;line-height:1.3;margin:8px 0 2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--mute)} .kv dd{margin:0;font-weight:600}
+.tasks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.task{background:#fff;border:0;border-radius:var(--r);padding:16px 14px;text-align:left;box-shadow:var(--sh);position:relative;min-height:116px}
+.task:active{transform:scale(.97)}
+.task .ic{font-size:28px}
+.task .tn{font-family:Prompt,Sarabun,sans-serif;font-weight:600;margin-top:8px;font-size:16px}
+.task .ts{font-size:12px;color:var(--mute)}
+.task .ck{position:absolute;top:12px;right:12px}
+.task.out{background:var(--ink);color:#fff}.task.out .ts{color:#bdb8ad}
+.bigcheck{display:grid;place-items:center;text-align:center;padding:26px 14px}
+.bigbtn{width:180px;height:180px;border-radius:50%;border:0;background:var(--gold);color:#1a1405;font-family:Prompt,Sarabun,sans-serif;font-weight:700;font-size:23px;box-shadow:0 10px 30px rgba(201,162,75,.45),inset 0 -6px 0 rgba(0,0,0,.12);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.bigbtn small{display:block;font-size:13px;font-weight:500}
+.gps{display:flex;gap:10px;align-items:center;padding:14px;border-radius:12px;background:var(--bg);font-size:15px}
+.gps.ok{background:var(--okbg);color:var(--ok)}.gps.bad{background:var(--badbg);color:var(--bad)}
+.photobox{border:2px dashed #cfcac0;border-radius:var(--r);aspect-ratio:3/4;max-height:58vh;width:100%;display:grid;place-items:center;text-align:center;color:var(--mute);background:#fff;overflow:hidden;cursor:pointer;font-size:16px}
+.photobox img{width:100%;height:100%;object-fit:cover;display:block}
+.photobox .cam{font-size:46px}
+
+/* ---------- Sticky bottom action bar (thumb zone) ---------- */
+.stick{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + var(--safe-b));background:linear-gradient(rgba(243,241,236,0),var(--bg) 28%);z-index:40}
+.stick .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.stick .nav{flex:0 0 64px;background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:22px}
+
+/* ---------- Segmented & steppers (big touch) ---------- */
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;min-height:52px;padding:8px 6px;border-radius:11px;font-weight:700;color:var(--ink2);font-size:16px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink)}
+.seg button.on.g{background:var(--ok);color:#fff}.seg button.on.r{background:var(--bad);color:#fff}.seg button.on.y{background:var(--warn);color:#fff}
+.bigseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bigseg button{border:2px solid var(--line);background:#fff;border-radius:16px;min-height:74px;font-weight:700;font-size:17px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bigseg button i{font-style:normal;font-size:22px}
+.bigseg button.on.g{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.bigseg button.on.r{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0ede6}
+.stepper .lb{font-weight:700}
+.stepper .lb small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:48px;height:48px;border-radius:14px;border:0;background:var(--bg);font-size:24px;font-weight:700;color:var(--ink)}
+.stp button:active{background:var(--line)}
+.stp input{width:68px;height:48px;text-align:center;border:1.5px solid var(--line);border-radius:12px;font-size:20px;font-weight:700;font-family:Prompt}
+.lbl{font-size:13px;color:var(--mute);font-weight:700}
+
+/* ---------- Product stepper ---------- */
+.dots{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.dots::-webkit-scrollbar{display:none}
+.dots button{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--mute)}
+.dots button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button.oos{background:var(--bad);border-color:var(--bad);color:#fff}
+.dots button.cur{border-color:var(--ink);color:var(--ink);transform:scale(1.12)}
+.dots button.cur.done,.dots button.cur.oos{box-shadow:0 0 0 3px var(--ink)}
+.dots button.sum{width:auto;padding:0 12px;border-radius:99px}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:2px 0 10px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.pstep{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px;animation:slidein .25s ease}
+.pstep.fromL{animation-name:slideinL}
+@keyframes slidein{from{opacity:0;transform:translateX(40px)}}
+@keyframes slideinL{from{opacity:0;transform:translateX(-40px)}}
+.phero{display:flex;gap:14px;align-items:center}
+.phero .pimg{width:96px;height:96px}
+.pimg{width:62px;height:62px;border-radius:14px;background:var(--bg);object-fit:contain;flex:none;display:grid;place-items:center;font-size:11px;color:var(--mute)}
+.pc-name{font-weight:700;line-height:1.3;font-size:17px}
+.pc-sub{font-size:12px;color:var(--mute);margin-top:2px}
+.pc-price{display:inline-block;font-size:14px;font-weight:700;color:#7a5410;background:var(--warnbg);border-radius:8px;padding:2px 8px;margin-top:6px}
+.sumrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0ede6;cursor:pointer}
+.sumrow:last-child{border:0}
+.pcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:10px;border:2px solid transparent}
+.pcard.done{border-color:#cfe9da}
+
+/* ---------- Photos ---------- */
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.th{position:relative;width:calc(33.33% - 6px);aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg)}
+.th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.th .x{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
+.addph{width:calc(33.33% - 6px);aspect-ratio:1;border-radius:12px;border:2px dashed #cfcac0;background:#fff;color:var(--ink2);font-size:13px;font-weight:700}
+.addph i{display:block;font-style:normal;font-size:26px}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.refs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--bg)}
+
+/* ---------- Overlays ---------- */
+#busy{position:fixed;inset:0;background:rgba(15,15,15,.55);z-index:200;display:none;place-items:center}
+#busy.on{display:grid}
+#busy .bx{background:#fff;border-radius:16px;padding:20px 26px;text-align:center;font-weight:700}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 10px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;z-index:300;opacity:0;transition:.25s;max-width:92vw;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.err{background:var(--bad)}#toast.ok{background:var(--ok)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:250;display:none;place-items:center;padding:16px}
+#lb.on{display:grid}
+#lb img{max-height:92vh;border-radius:8px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:220;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .bx{background:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + var(--safe-b));width:100%;max-width:520px;animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  body.staff #rotate{display:grid;position:fixed;inset:0;z-index:400;background:var(--ink);color:#fff;place-items:center;text-align:center;font-family:Prompt,Sarabun,sans-serif;font-size:18px;padding:20px}
+  body.staff #rotate i{display:block;font-style:normal;font-size:52px;animation:rot 1.6s ease-in-out infinite}
+}
+@keyframes rot{50%{transform:rotate(-90deg)}}
+
+/* =====================================================================
+   EXECUTIVE DASHBOARD – dark 3D / live
+   ===================================================================== */
+html:has(body.exec){background:#060a13}
+body.exec{background:#060a13;color:#e9edf5;overflow-x:hidden}
+.g3>*,.g2>*,.kp>*{min-width:0}
+body.exec #top{background:rgba(6,10,19,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+body.exec #view{max-width:1320px;padding:16px 16px 40px;position:relative;z-index:2}
+.space{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(1000px 500px at 80% -10%,rgba(53,208,255,.13),transparent 60%),radial-gradient(800px 500px at 0% 0%,rgba(232,196,104,.10),transparent 60%)}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-30%;height:80%;background-image:linear-gradient(rgba(53,208,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(53,208,255,.07) 1px,transparent 1px);background-size:60px 60px;transform:perspective(500px) rotateX(62deg);transform-origin:center top;animation:floor 6s linear infinite;mask-image:linear-gradient(transparent,#000 40%);-webkit-mask-image:linear-gradient(transparent,#000 40%)}
+@keyframes floor{to{background-position:0 60px}}
+.dx{--c:#35d0ff;--g:#e8c468;--ok:#2ee59d;--bad:#ff5d6c;--am:#ffb547;--p:rgba(255,255,255,.045);--pl:rgba(255,255,255,.09);--mu:#8d97ab}
+.dx .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 2px 14px}
+.dx .hd h2{font-size:24px;letter-spacing:.01em;background:linear-gradient(90deg,#fff,#9fdcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.live{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ok);background:rgba(46,229,157,.1);border:1px solid rgba(46,229,157,.35);padding:4px 10px;border-radius:99px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.upd{font-size:12px;color:var(--mu);margin-left:auto}
+.loadbar{position:fixed;top:0;left:0;height:3px;z-index:99;background:linear-gradient(90deg,var(--c),var(--g));width:0;transition:width .4s,opacity .4s;box-shadow:0 0 12px var(--c)}
+.panel{background:linear-gradient(160deg,rgba(22,30,50,.92),rgba(10,15,28,.92));border:1px solid var(--pl);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+.panel h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:#fff}
+.panel h3 .sub{font-family:Sarabun;font-weight:500;font-size:12px;color:var(--mu);margin-left:auto}
+.dfil{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.dfil label{display:block;font-size:11px;color:var(--mu);font-weight:700;margin-bottom:4px;letter-spacing:.04em}
+.dfil .f{flex:1;min-width:130px}
+.dfil input,.dfil select{width:100%;background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--pl);border-radius:10px;padding:9px 10px;font-size:14px;color-scheme:dark}
+.dfil select option{background:#111827}
+.qk{display:flex;gap:6px;flex-wrap:wrap}
+.qk button{background:rgba(255,255,255,.06);border:1px solid var(--pl);color:#dbe3f0;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700}
+.qk button.clr.act{background:rgba(255,93,108,.15);border-color:rgba(255,93,108,.5);color:#ff8a95}
+.qk button.on{background:var(--g);color:#1a1405;border-color:var(--g)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;perspective:900px}
+.k3{transform-style:preserve-3d;transition:transform .15s ease-out;border-radius:18px;padding:16px;background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid var(--pl);box-shadow:0 18px 30px -14px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden;min-height:118px;display:flex;gap:12px;align-items:center;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.k3::after{content:'';position:absolute;inset:0;background:radial-gradient(300px 120px at var(--mx,30%) var(--my,0%),rgba(255,255,255,.12),transparent 60%);pointer-events:none}
+.k3 .l{font-size:12px;color:var(--mu);font-weight:700;letter-spacing:.03em}
+.k3 .v{font-family:Prompt,Sarabun,sans-serif;font-size:34px;font-weight:600;line-height:1.1;margin-top:4px;color:#fff;transform:translateZ(30px)}
+.k3 .v small{font-size:15px;color:var(--mu);font-weight:500}
+.k3 .s{font-size:12px;color:var(--mu);margin-top:2px}
+.k3.hero{background:linear-gradient(140deg,rgba(53,208,255,.28),rgba(53,208,255,.05));border-color:rgba(53,208,255,.35)}
+.k3.gold{background:linear-gradient(140deg,rgba(232,196,104,.25),rgba(232,196,104,.04));border-color:rgba(232,196,104,.35)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) rotateX(12deg)}}
+.ring{width:74px;height:74px;flex:none;transform:translateZ(40px)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.08)}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px currentColor)}
+.ring text{fill:#fff;font-family:Prompt,Sarabun,sans-serif;font-size:20px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.pulse-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(46,229,157,.6);animation:pd 1.6s infinite;margin-right:6px;vertical-align:middle}
+@keyframes pd{70%{box-shadow:0 0 0 12px rgba(46,229,157,0)}100%{box-shadow:0 0 0 0 rgba(46,229,157,0)}}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#map3d{width:100%;height:420px;display:block;border-radius:12px;cursor:grab;touch-action:none}
+#map3d:active{cursor:grabbing}
+.maptip{position:absolute;pointer-events:none;background:rgba(10,15,28,.95);border:1px solid var(--pl);border-radius:10px;padding:8px 10px;font-size:12px;color:#fff;display:none;z-index:5;max-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mu);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.feed{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+.fe{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;animation:fin .5s cubic-bezier(.2,.8,.2,1) both}
+.fe.new{border-color:rgba(46,229,157,.6);box-shadow:0 0 18px rgba(46,229,157,.25)}
+@keyframes fin{from{opacity:0;transform:translateX(24px)}}
+.fe .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:11px;flex:none}
+.fe .ic.in{background:rgba(46,229,157,.15);color:var(--ok)} .fe .ic.out{background:rgba(232,196,104,.15);color:var(--g)}
+.fe .t{font-family:Prompt,Sarabun,sans-serif;font-size:13px;color:var(--mu);margin-left:auto;white-space:nowrap}
+.fe b{display:block;font-size:14px;color:#fff;line-height:1.25}
+.fe span{font-size:12px;color:var(--mu)}
+/* 3D columns */
+.cols{display:flex;align-items:flex-end;gap:6px;height:230px;padding:30px 14px 0 4px;overflow-x:auto;overflow-y:hidden}
+.cw{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.cv{font-family:Prompt,Sarabun,sans-serif;font-size:13px;color:#fff;margin-bottom:14px;white-space:nowrap}
+.c3{position:relative;width:24px;height:var(--h);min-height:2px;background:linear-gradient(180deg,var(--c1),var(--c2));transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s);margin-right:10px}
+.c3::before{content:'';position:absolute;top:0;left:100%;width:10px;height:100%;background:var(--c3);transform-origin:left top;transform:skewY(-45deg)}
+.c3::after{content:'';position:absolute;bottom:100%;left:0;width:100%;height:10px;background:var(--c4);transform-origin:left bottom;transform:skewX(-45deg)}
+.c3.stack{display:flex;flex-direction:column-reverse;background:none}
+@keyframes grow{from{transform:scaleY(0)}}
+.cl{font-size:11px;color:var(--mu);margin-top:6px;text-align:center;line-height:1.15;height:40px;overflow:hidden;width:100%;word-break:break-word}
+/* 3D horizontal bars */
+.hb{display:grid;grid-template-columns:minmax(90px,34%) 1fr 54px;gap:10px;align-items:center;font-size:13px;margin-bottom:10px}
+.hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dbe3f0}
+.hb .tr{height:16px;border-radius:5px;background:rgba(255,255,255,.06);display:flex;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 6px 10px -6px rgba(0,0,0,.8)}
+.hb .tr i{display:block;height:100%;transform-origin:left;animation:growx 1s cubic-bezier(.2,.8,.2,1) both;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(0,0,0,.25))}
+@keyframes growx{from{transform:scaleX(0)}}
+.hb .vv{text-align:right;font-weight:700;font-family:Prompt,Sarabun,sans-serif;color:#fff}
+.accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.accc{border-radius:14px;padding:14px;background:rgba(255,255,255,.04);border:1px solid var(--pl)}
+.accc .rings{display:flex;justify-content:space-around;margin-top:8px;text-align:center;font-size:11px;color:var(--mu)}
+.accc .ring{width:64px;height:64px}
+.tblw{overflow:auto;max-height:520px;border-radius:12px}
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;font-weight:700;color:var(--mu);font-size:11px;letter-spacing:.04em;padding:9px 8px;border-bottom:1px solid var(--pl);white-space:nowrap;position:sticky;top:0;background:#0d1322;z-index:1}
+.dt td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;color:#dbe3f0}
+.dt tr:hover td{background:rgba(255,255,255,.03)}
+.dt .tn{width:44px;height:44px;border-radius:9px;object-fit:cover;cursor:zoom-in;background:rgba(255,255,255,.06)}
+.dt .m{font-size:11px;color:var(--mu)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:rgba(46,229,157,.14);color:var(--ok)}.tag.bad{background:rgba(255,93,108,.14);color:var(--bad)}.tag.am{background:rgba(255,181,71,.14);color:var(--am)}.tag.n{background:rgba(255,255,255,.08);color:var(--mu)}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+body.exec .empty{color:#8d97ab}
+.skel{border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* =====================================================================
+   STAFF – Neumorphic premium (ปุ่ม/การ์ดนูน อ่านง่าย)
+   ===================================================================== */
+body.staff{--bg:#ebe7e0;--nd:#c9c3b8;--nl:#ffffff;--card:#ebe7e0;--line:#d9d3c8;--mute:#6f6a60;
+  --raise:7px 7px 16px var(--nd),-7px -7px 16px var(--nl);
+  --raise-s:4px 4px 9px var(--nd),-4px -4px 9px var(--nl);
+  --inset:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);
+  background:var(--bg)}
+body.staff #top{background:linear-gradient(180deg,#1b1b1b,#0f0f0f);box-shadow:0 6px 18px rgba(0,0,0,.25);border-bottom:2px solid var(--gold)}
+body.staff .icobtn{background:#262626;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+body.staff .card,body.staff .store,body.staff .mini,body.staff .task,body.staff .pstep,body.staff .pcard{background:var(--bg);box-shadow:var(--raise);border:0}
+body.staff .card{border-radius:22px;padding:18px}
+body.staff .store{border-radius:18px;border-left:0;position:relative;overflow:hidden;margin-bottom:14px}
+body.staff .store::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+body.staff .store.in::before{background:#2fbf71}body.staff .store.done::before{background:var(--gold)}
+body.staff .store:active,body.staff .task:active{box-shadow:var(--inset);transform:none}
+body.staff .seq{background:var(--bg);box-shadow:var(--inset);border-radius:12px;color:var(--ink)}
+body.staff .mini{border-radius:18px;padding:12px 6px}
+body.staff .mini b{color:var(--ink)}
+body.staff .minis{gap:12px;margin-bottom:16px}
+body.staff .search input,body.staff .inp,body.staff .field input,body.staff .field select,body.staff textarea.inp{background:var(--bg);border:0;box-shadow:var(--inset);border-radius:14px}
+body.staff .inp:focus,body.staff .search input:focus{box-shadow:var(--inset),0 0 0 2px var(--gold)}
+body.staff .chip{background:var(--bg);border:0;box-shadow:var(--raise-s);color:var(--ink2)}
+body.staff .chip.on{box-shadow:var(--inset);background:var(--bg);color:#8a6a1f}
+body.staff .filters{padding:6px 4px 12px;margin:0 -4px 6px}
+body.staff .btn{border-radius:16px;box-shadow:var(--raise-s);letter-spacing:.01em}
+body.staff .btn.gold{background:linear-gradient(145deg,#e2bf6a,#b88e33);color:#1a1405;box-shadow:6px 6px 14px rgba(160,120,40,.35),-5px -5px 12px var(--nl),inset 0 1px 0 rgba(255,255,255,.4)}
+body.staff .btn:not(.gold):not(.line):not(.nav):not(.warnbtn){background:linear-gradient(145deg,#2a2a2a,#111);color:#fff}
+body.staff .btn.line,body.staff .btn.nav{background:var(--bg);border:0;color:var(--ink);box-shadow:var(--raise-s)}
+body.staff .btn:active{box-shadow:var(--inset)}
+body.staff .btn:disabled{opacity:.45;box-shadow:var(--inset)}
+.warnbtn{background:linear-gradient(145deg,#e46a5f,#b83a3a)!important;color:#fff!important}
+body.staff .stick{background:linear-gradient(rgba(235,231,224,0),var(--bg) 30%)}
+body.staff .seg{background:var(--bg);box-shadow:var(--inset);border-radius:16px;padding:5px;gap:6px}
+body.staff .seg button{border-radius:12px}
+body.staff .seg button.on{background:var(--bg);box-shadow:var(--raise-s);color:var(--ink)}
+body.staff .seg button.on.g{background:linear-gradient(145deg,#2fbf71,#1f8a55);color:#fff}
+body.staff .seg button.on.r{background:linear-gradient(145deg,#e46a5f,#b83a3a);color:#fff}
+body.staff .seg button.on.y{background:linear-gradient(145deg,#e7a83e,#b7791f);color:#fff}
+body.staff .bigseg{gap:14px}
+body.staff .bigseg button{background:var(--bg);border:0;box-shadow:var(--raise);border-radius:20px;min-height:84px}
+body.staff .bigseg button.on.g{box-shadow:var(--inset);background:var(--bg);color:var(--ok)}
+body.staff .bigseg button.on.r{box-shadow:var(--inset);background:var(--bg);color:var(--bad)}
+body.staff .bigseg button.on i{transform:scale(1.15)}
+body.staff .stp button{background:var(--bg);box-shadow:var(--raise-s);border-radius:16px}
+body.staff .stp button:active{box-shadow:var(--inset)}
+body.staff .stp input{background:var(--bg);border:0;box-shadow:var(--inset);border-radius:14px}
+body.staff .stepper{border-bottom:1px solid var(--line)}
+body.staff .dots button{background:var(--bg);border:0;box-shadow:var(--raise-s);color:var(--mute)}
+body.staff .dots button.done{background:linear-gradient(145deg,#2fbf71,#1f8a55);color:#fff}
+body.staff .dots button.oos{background:linear-gradient(145deg,#e46a5f,#b83a3a);color:#fff}
+body.staff .dots button.cur{box-shadow:var(--inset),0 0 0 2px var(--ink);transform:none;color:var(--ink)}
+body.staff .dots{padding:6px 4px 14px}
+body.staff .prog{background:var(--bg);box-shadow:var(--inset);height:10px}
+body.staff .prog i{background:linear-gradient(90deg,#e2bf6a,#b88e33);border-radius:9px}
+body.staff .pimg{background:var(--bg);box-shadow:var(--inset)}
+body.staff .pc-price{background:linear-gradient(145deg,#f4e3b8,#e8cf8e);color:#5e420c}
+body.staff .gps{background:var(--bg);box-shadow:var(--raise-s);border-radius:18px}
+body.staff .gps.ok{box-shadow:var(--inset);color:var(--ok)}
+body.staff .gps.bad{box-shadow:var(--inset);color:var(--bad);background:#f1e2dd}
+body.staff .photobox{border:0;background:var(--bg);box-shadow:var(--inset);border-radius:24px}
+body.staff .addph{border:0;background:var(--bg);box-shadow:var(--raise-s)}
+body.staff .th{box-shadow:var(--raise-s)}
+body.staff .bigbtn{background:radial-gradient(circle at 30% 25%,#f0d283,#c9a24b 55%,#a87f2c);box-shadow:12px 12px 26px var(--nd),-12px -12px 26px var(--nl),inset 0 -8px 0 rgba(0,0,0,.12);border:10px solid var(--bg)}
+body.staff .statusbar{background:linear-gradient(145deg,#232323,#0f0f0f);box-shadow:var(--raise);border-radius:20px}
+body.staff .task{border-radius:22px}
+body.staff .task .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;box-shadow:var(--inset);font-size:24px}
+body.staff .task.out{background:linear-gradient(145deg,#2a2a2a,#0f0f0f)}
+body.staff .task.out .ic{box-shadow:inset 3px 3px 7px #000,inset -3px -3px 7px #333}
+body.staff .pill{box-shadow:var(--raise-s)}
+body.staff .refs img{box-shadow:var(--raise-s)}
+body.staff .sumrow{border-bottom:1px solid var(--line)}
+body.staff #modal .bx{background:var(--bg)}
+body.staff .hello h2{font-size:23px}
+
+/* ---------- Product list (all SKUs on one page) ---------- */
+.pc{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:10px;border:2px solid transparent;transition:border-color .2s}
+.pc.done{border-color:#bfe3cd}.pc.miss{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pc-h{display:flex;gap:10px;align-items:center}
+.pimg.sm{width:52px;height:52px;border-radius:12px;font-size:9px;object-fit:contain;cursor:zoom-in}
+.pc .pc-name{font-size:14px;line-height:1.25}
+.pc .pc-sub{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.pc-no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;background:var(--bg);color:var(--mute)}
+.pc.done .pc-no{background:var(--ok);color:#fff}
+.pc-r{display:flex;gap:8px;align-items:center;margin-top:8px}
+.seg2{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:3px;flex:1;min-width:0}
+.seg2 button{flex:1;border:0;background:none;min-height:42px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2);padding:0 6px;white-space:nowrap}
+.seg2 button.on.g{background:var(--ok);color:#fff}.seg2 button.on.r{background:var(--bad);color:#fff}.seg2 button.on.y{background:var(--warn);color:#fff}
+.stp.sm{gap:4px;flex:none}
+.stp.sm button{width:40px;height:42px;border-radius:12px;font-size:20px}
+.stp.sm input{width:54px;height:42px;font-size:17px;border-radius:10px}
+.inp.pr{width:96px;flex:none;padding:10px;font-weight:700}
+body.staff .pc{background:var(--bg);box-shadow:var(--raise-s);border-color:transparent}
+body.staff .pc.done{border-color:#bfe3cd}body.staff .pc.miss{border-color:var(--bad)}
+body.staff .seg2{background:transparent;box-shadow:none;padding:2px;gap:12px}
+body.staff .seg2 button{background:var(--bg);box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl);border-radius:14px;min-height:48px;font-size:15px;transition:box-shadow .15s,transform .1s}
+body.staff .seg2 button:active{transform:scale(.97);box-shadow:var(--inset)}
+body.staff .seg2 button[data-val="In Stock"]:not(.on),body.staff .seg2 button[data-val="Match"]:not(.on){color:var(--ok)}
+body.staff .seg2 button[data-val="OOS"]:not(.on){color:var(--bad)}
+body.staff .seg2 button[data-val="Not Match"]:not(.on){color:var(--warn)}
+body.staff .seg2 button.on{box-shadow:inset 3px 3px 7px rgba(0,0,0,.25),inset -2px -2px 6px rgba(255,255,255,.25)}
+body.staff .seg2 button.on.g{background:linear-gradient(145deg,#2fbf71,#1f8a55)}
+body.staff .seg2 button.on.r{background:linear-gradient(145deg,#e46a5f,#b83a3a)}
+body.staff .seg2 button.on.y{background:linear-gradient(145deg,#e7a83e,#b7791f)}
+body.staff .pc-no{background:var(--bg);box-shadow:var(--inset)}
+body.staff .pc.done .pc-no{background:linear-gradient(145deg,#2fbf71,#1f8a55);box-shadow:none}
+@media (max-width:370px){.seg2 button{font-size:12.5px}.stp.sm button{width:34px}.stp.sm input{width:46px}}
+
+.donepill{display:inline-block;font-size:13px;font-weight:800;padding:5px 11px;border-radius:99px;color:#fff;background:linear-gradient(145deg,#2fbf71,#1f8a55);box-shadow:0 4px 10px rgba(31,138,85,.35)}
+.task.done{box-shadow:var(--raise,var(--sh)),inset 0 0 0 2.5px #2fbf71!important}
+.task.done .tn{color:#1f8a55}
+.pmref{position:relative;margin:-2px -2px 10px;border-radius:14px;overflow:hidden;background:#111}
+.pmref img{display:block;width:100%;max-height:190px;object-fit:cover;cursor:zoom-in}
+.pmref span{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.04em}
+.pcard .seg2 button{font-size:13.5px;padding:0 4px}
+body.staff .seg2 button[data-val="Available"]:not(.on){color:var(--ok)}
+body.staff .seg2 button[data-val="Missing"]:not(.on){color:var(--bad)}
+body.staff .seg2 button[data-val="Damaged"]:not(.on){color:var(--warn)}
+
+.task.wide{grid-column:1 / -1;min-height:84px}
+.task.exp .ts{color:#9a6a12}
+.exppill{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;color:#fff;background:linear-gradient(145deg,#f0a53a,#c97a12)}
+.pc.exc.has{border-color:#f0c27a}
+.xcount{min-width:28px;height:28px;border-radius:99px;background:#e59b2f;color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px;padding:0 8px}
+.lot{margin-top:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.035);display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+body.staff .lot{background:var(--bg);box-shadow:var(--inset)}
+.lf span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.lf input[type=date]{width:100%;height:42px;border:0;border-radius:10px;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:var(--ink)}
+.lotfoot{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lotph{width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:zoom-in}
+.minib{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;background:#fff;color:var(--ink2);box-shadow:var(--sh);margin-left:auto}
+body.staff .minib{background:var(--bg);box-shadow:var(--raise-s)}
+.minib.del{margin-left:0;color:var(--bad);padding:8px 11px}
+.addlot{width:100%;margin-top:10px;min-height:44px;border:2px dashed #d8b26a;border-radius:12px;background:transparent;color:#9a6a12;font-weight:800;font-size:14px}
+.xb{display:inline-block;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px}
+.xb.red{background:#c63d3d;color:#fff}.xb.amber{background:#e59b2f;color:#fff}.xb.gray{background:#ddd;color:#555}
+
+.avgline{font-size:14px;color:#dbe3f0;margin:-4px 0 4px}
+.avgline b{font-family:Prompt,Sarabun,sans-serif;font-size:22px;margin:0 4px}
+.cols::-webkit-scrollbar{height:6px}.cols::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:9px}.cols::-webkit-scrollbar-track{background:transparent}
+.igs{display:flex;flex-direction:column;gap:10px}
+.ig{border:1px solid var(--pl);border-radius:14px;background:rgba(255,255,255,.03);overflow:hidden}
+.igh{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+.igh:hover{background:rgba(255,255,255,.04)}
+.igi{font-size:20px}
+.igc{font-family:Prompt,Sarabun,sans-serif;font-size:20px;font-weight:600;margin-left:6px}
+.igx{margin-left:auto;color:var(--mu);transition:transform .2s;font-size:16px}
+.ig.open .igx{transform:rotate(180deg)}
+.igb{display:none;padding:0 10px 10px}
+.ig.open .igb{display:block;animation:fin .3s ease}
+
+.kp.k5{grid-template-columns:repeat(5,1fr)}
+.xbtns{display:flex;gap:8px}
+.xbtns button{background:rgba(255,255,255,.07);border:1px solid var(--pl);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px}
+.xbtns button:hover{background:rgba(255,255,255,.14)}
+a.sl{color:#fff;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+a.sl:hover{color:var(--c)}
+.gchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.gchips button{background:rgba(255,255,255,.06);border:1px solid var(--pl);color:#dbe3f0;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+.gchips button.on{background:var(--c);border-color:var(--c);color:#04121c}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-height:640px;overflow:auto}
+.gcard{border:1px solid var(--pl);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.03)}
+.gimgs{display:grid;gap:2px;aspect-ratio:4/3;background:#000}
+.gimgs.n1{grid-template-columns:1fr}.gimgs.n2{grid-template-columns:1fr 1fr}.gimgs.n3,.gimgs.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.gimgs.n3 .gi:first-child{grid-row:1 / 3}
+.gi{position:relative;overflow:hidden;min-height:0}
+.gi img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;transition:transform .3s}
+.gi img:hover{transform:scale(1.05)}
+.gi span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}
+.gi b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px;pointer-events:none}
+.gmeta{padding:10px 12px;cursor:pointer}
+.gmeta:hover{background:rgba(255,255,255,.04)}
+.gname{color:#fff;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glink{color:var(--c);font-size:12px;font-weight:700;margin-top:4px}
+#smodal{position:fixed;inset:0;z-index:240;background:rgba(2,5,12,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px}
+#smodal.on{display:flex}
+.sbox{--c:#35d0ff;--g:#e8c468;--ok:#2ee59d;--bad:#ff5d6c;--am:#ffb547;--pl:rgba(255,255,255,.09);--mu:#8d97ab;width:100%;max-width:1000px;background:linear-gradient(160deg,#121a2e,#0a0f1c);border:1px solid var(--pl);border-radius:20px;padding:20px;color:#e9edf5;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:up .25s ease}
+.sbox .m{color:var(--mu);font-size:12px}
+.shd{display:flex;gap:12px;align-items:flex-start}
+.shd h2{font-size:22px;margin:6px 0 2px;color:#fff}
+.sclose{width:40px;height:40px;border-radius:12px;border:1px solid var(--pl);background:rgba(255,255,255,.06);color:#fff;font-size:16px;flex:none}
+.schips{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.schip{border:1px solid var(--pl);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.04)}
+.schip span{display:block;font-size:11px;color:var(--mu);font-weight:700;letter-spacing:.04em}
+.schip b{font-family:Prompt,Sarabun,sans-serif;font-size:20px;color:#fff}
+.schip.ok b{color:var(--ok)}.schip.bad b{color:var(--bad)}.schip.am b{color:var(--am)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ssec{border:1px solid var(--pl);border-radius:14px;padding:14px;background:rgba(255,255,255,.025);margin-bottom:14px}
+.ssec h4{margin:0 0 10px;font-family:Prompt,Sarabun,sans-serif;font-size:14px;color:#fff;display:flex;gap:8px;align-items:center}
+.sprow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.sprow:last-child{border:0}
+.sprow .tn{width:36px;height:36px}
+.spi{width:34px;height:34px;border-radius:8px;object-fit:contain;background:rgba(255,255,255,.06);flex:none}
+.sphotos{display:flex;gap:8px;flex-wrap:wrap}
+.sbox .tn{width:56px;height:56px;border-radius:10px;object-fit:cover;cursor:zoom-in}
+.sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sgal .gi{aspect-ratio:1;border-radius:10px}
+@media (max-width:1000px){.kp.k5{grid-template-columns:repeat(2,1fr)}.kp.k5>:first-child{grid-column:1 / -1}.sgrid{grid-template-columns:1fr}.schips{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.xbtns{width:100%}.xbtns button{flex:1}.schips{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  body.exec,html:has(body.exec){background:#fff!important;color:#111}
+  #toast,#busy,#smodal,.space,.loadbar,#top,.live,.upd,.xbtns,.qk,#map3d,.maptip,.gchips,.igx,.dfil select,.legend{display:none!important}
+  body.exec #view{max-width:none;padding:0}
+  .dx .hd h2{color:#111!important;-webkit-text-fill-color:#111;background:none}
+  .panel,.k3,.ig,.gcard,.accc{background:#fff!important;border:1px solid #ccc!important;box-shadow:none!important;break-inside:avoid;color:#111}
+  .panel h3,.k3 .v,.k3 .l,.dt td,.hb .n,.hb .vv,.cv,.gname,.avgline,.fe b,a.sl,.dt td b{color:#111!important}
+  .k3 .s,.m,.cl,.fe span{color:#555!important}
+  .dt th{background:#f2f2f2!important;color:#333!important}
+  .tblw,.gal,.feed{max-height:none!important;overflow:visible!important}
+  .ig .igb{display:block!important}
+  .g3{grid-template-columns:1fr}
+  .g3>.panel:first-child{display:none}
+  .k3,.c3,.hb i,.fe{animation:none!important;transform:none!important}
+  .ring text{fill:#111}
+  #dfil{border:0!important;padding:0!important}
+  .dfil input{background:#fff!important;color:#111!important;border:0!important;padding:0!important;font-weight:700}
+}
+
+#savechip{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--safe-b));z-index:60;display:none;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#savechip.on{display:flex}
+#savechip .sc{pointer-events:auto;background:#141414;color:#fff;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#savechip .sc.failed{background:#c63d3d}
+#savechip .sc button{border:0;background:#fff;color:#c63d3d;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12px}
+.spin2{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#e8c468;border-radius:50%;animation:sp .8s linear infinite}
+.savingpill{background:#141414!important;color:#e8c468!important}
+@media (max-width:1000px){.kp{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}#map3d{height:340px}}
+@media (max-width:350px){.homebtn span{display:none}.who .nm{font-size:12px}}
+@media (max-width:560px){.brand small{display:none}.kp{gap:10px}.k3{min-height:104px;padding:12px;gap:8px;flex-direction:column;align-items:flex-start}.k3 .v{font-size:26px}.k3 .ring{width:56px;height:56px}.k3 .v[style]{font-size:20px!important}.dx .hd h2{font-size:20px}.upd{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top" class="hide"></header>
+<main id="view"></main>
+<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Loading...</div></div></div>
+<div id="toast"></div>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbImg" alt=""></div>
+<div id="modal"><div class="bx" id="modalBx"></div></div>
+<div id="rotate"><div><i>📱</i>Please rotate your phone to portrait</div></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzg44AFnkKNc5_parLZahd_wOaKFpPqAvyiR86XQAbufFA3IyH4VIR_9FiFVTSASqHn/exec';
+const QP = new URLSearchParams(location.search);
+const CFG = (() => {
+  const v = String(QP.get('view') || QP.get('page') || '').toLowerCase();
+  const view = /agency/.test(v) ? 'agency' : /dash/.test(v) ? 'dashboard' : '';
+  const q = new URLSearchParams(location.search); q.delete('openExternalBrowser'); q.set('openExternalBrowser', '1');
+  return { appName:'MAKE SENSE', logo:'', radius:300, view:view, auto:null, ext: location.origin + location.pathname + '?' + q.toString() };
+})();
+document.title = 'MAKE SENSE' + (CFG.view === 'agency' ? ' Agency Dashboard' : CFG.view ? ' Retail Execution Dashboard' : ' Field App');
+const DASH = CFG.view === 'dashboard' || CFG.view === 'agency';
+const KT = CFG.view === 'agency' ? 'ms_a_' : DASH ? 'ms_x_' : 'ms_';
+
+
+const S = { token:null, user:null, offset:0, boot:null, pos:null, watchId:null, view:'login',
+            route:'', acc:'', q:'', near:true, sortedPos:false, store:null, vd:{}, ph:{}, pf:null, pi:0, posmF:null, planoF:null, chk:null,
+            df:null, dash:null, timer:null, raf:null, seen:{} };
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
+async function api(fn, args) {
+  let r;
+  try {
+    r = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn:fn, args:args }) });
+  } catch (e) { throw new Error('No internet connection. Please try again'); }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('Server busy. Please try again'); }
+  if (!j.ok) throw new Error(String(j.error || 'Error').replace(/^Error:\s*/, '').replace(/^Exception:\s*/, ''));
+  return j.data;
+}
+function call(fn, ...args) {
+  return api(fn, args).catch(err => {
+    const m = err.message;
+    if (m.indexOf('SESSION_EXPIRED') >= 0) { toast('Session expired. Please sign in again', 'err'); doLogout(true); }
+    throw new Error(m);
+  });
+}
+function busy(on, t) { $('#busyT').textContent = t || 'Loading...'; $('#busy').classList.toggle('on', !!on); }
+let toastT;
+function toast(msg, type) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'on ' + (type || '');
+  clearTimeout(toastT); toastT = setTimeout(() => el.className = '', 3000);
+}
+function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms || 12); } catch (e) {} }
+function lightbox(src) { if (!src) return; $('#lbImg').src = src; $('#lb').classList.add('on'); }
+function modal(html) { $('#modalBx').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on'); }
+function confirmBox(msg, okText) {
+  return new Promise(res => {
+    modal(`<h3 style="margin-bottom:8px">Confirm</h3><p style="margin:0 0 18px">${msg}</p>
+      <div class="row"><button class="btn line" id="mNo">Cancel</button><button class="btn" id="mYes">${okText || 'Confirm'}</button></div>`);
+    $('#mNo').onclick = () => { closeModal(); res(false); };
+    $('#mYes').onclick = () => { closeModal(); res(true); };
+  });
+}
+const nowSrv = () => new Date(Date.now() + S.offset);
+const fmtTH = d => d.toLocaleString('en-GB', { timeZone:'Asia/Bangkok', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+const hm = s => String(s || '').slice(11, 16);
+const accCls = a => 'acc acc-' + String(a || '').toLowerCase().replace(/[^a-z]/g, '');
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+function hav(lat1, lng1, lat2, lng2) {
+  const R = 6371000, r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+const fmtDist = m => m == null ? '' : (m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km');
+const storeDist = s => S.pos && s && s.lat ? hav(S.pos.lat, S.pos.lng, s.lat, s.lng) : null;
+const brandHTML = () => CFG.logo ? `<img src="${esc(CFG.logo)}" alt="${esc(CFG.appName)}">` : `<span class="wm">MAKE <b>SENSE</b></span>`;
+const ICON = {
+  home:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  out:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17l5-5-5-5M20 12H9M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/></svg>',
+  search:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  pin:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+
+function gpsErr(e) {
+  if (e && e.code === 1) return 'Location permission denied. Please allow Location for your browser';
+  if (e && e.code === 3) return 'Location timed out. Try again (move to an open area or near a window)';
+  return 'Unable to get GPS location';
+}
+function getPos(fresh) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('This device does not support GPS'));
+    navigator.geolocation.getCurrentPosition(p => {
+      S.pos = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() };
+      res(S.pos);
+    }, e => rej(new Error(gpsErr(e))), { enableHighAccuracy:true, timeout:15000, maximumAge: fresh ? 5000 : 30000 });
+  });
+}
+function startWatch() {
+  if (!navigator.geolocation || S.watchId != null) return;
+  try {
+    S.watchId = navigator.geolocation.watchPosition(p => {
+      S.pos = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() };
+      if (S.view === 'home') updateDistances();
+    }, () => {}, { enableHighAccuracy:true, maximumAge:15000 });
+  } catch (e) {}
+}
+
+
+function pickPhoto(facing) {
+  return new Promise(res => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = 'image/' + '*'; i.setAttribute('capture', facing || 'environment');
+    i.style.cssText = 'position:fixed;left:-999px;opacity:0';
+    document.body.appendChild(i);
+    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); res(f || null); };
+    i.click();
+  });
+}
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => rej(new Error('Cannot open image'));
+    im.src = u;
+  });
+}
+function fitText(ctx, t, max) {
+  if (ctx.measureText(t).width <= max) return t;
+  while (t.length > 3 && ctx.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+
+async function stamp(file, title) {
+  try { await document.fonts.load('600 24px Sarabun'); } catch (e) {}
+  const img = await loadImg(file);
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const sc = Math.min(1, 1024 / Math.max(w, h)); w = Math.round(w * sc); h = Math.round(h * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+  const s = S.store || {}, p = S.pos;
+  const d = p && s.lat ? Math.round(hav(p.lat, p.lng, s.lat, s.lng)) : null;
+  const lines = [
+    { t: CFG.appName + '  •  ' + title, b:1, c:'#E8C468' },
+    { t: fmtTH(nowSrv()), b:1 },
+    { t: (s.account || '') + ' • ' + (s.name || s.nameTh || '') + ' (' + (s.code || '') + ')' },
+    { t: S.user.name + ' (' + S.user.id + ')' },
+    { t: p ? ('GPS ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + (d != null ? '  •  ' + fmtDist(d) + ' from store' : '')) : 'GPS: no signal', sm:1 }
+  ];
+  if (d != null && d > CFG.radius && /CHECK/.test(title)) lines.push({ t:'⚠ OUT OF STORE RANGE', b:1, c:'#FF7A7A' });
+  const fs = Math.max(11, Math.round(Math.min(w, h) * 0.026)), pad = Math.round(fs * 0.7), lh = Math.round(fs * 1.35);
+  const font = l => (l.b ? '700 ' : '500 ') + (l.sm ? Math.round(fs * 0.82) : fs) + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  const maxW = w * 0.9 - pad * 2;
+  x.textBaseline = 'top';
+  lines.forEach(l => { x.font = font(l); l.t = fitText(x, l.t, maxW); l.w = x.measureText(l.t).width; });
+  const bw = Math.max.apply(null, lines.map(l => l.w)) + pad * 2 + 6, bh = lines.length * lh + pad * 2 - (lh - fs);
+  const o = Math.round(fs * 0.6), r = fs * 0.45;
+  x.fillStyle = 'rgba(0,0,0,.58)';
+  x.beginPath(); x.moveTo(o + r, o); x.arcTo(o + bw, o, o + bw, o + bh, r); x.arcTo(o + bw, o + bh, o, o + bh, r);
+  x.arcTo(o, o + bh, o, o, r); x.arcTo(o, o, o + bw, o, r); x.closePath(); x.fill();
+  x.fillStyle = '#C9A24B'; x.fillRect(o, o + r, 5, bh - r * 2);
+  lines.forEach((l, i) => { x.font = font(l); x.fillStyle = l.c || '#ffffff'; x.fillText(l.t, o + pad + 6, o + pad + i * lh); });
+  return c.toDataURL('image/jpeg', 0.66);
+}
+
+function stripHTML(key, max, title) {
+  const arr = S.ph[key] || [];
+  return `<div class="strip" id="strip-${key}" data-max="${max}" data-title="${title}">${arr.map((p, i) =>
+    `<div class="th"><img src="${esc(p)}" onclick="viewPh('${key}',${i})"><button class="x" onclick="delPh('${key}',${i})">×</button></div>`).join('')}
+    ${arr.length < max ? `<button class="addph" onclick="addPh('${key}')"><i>📷</i>Take photo</button>` : ''}</div>`;
+}
+async function addPh(key) {
+  const el = $('#strip-' + key), max = +el.dataset.max, title = el.dataset.title;
+  const f = await pickPhoto('environment'); if (!f) return;
+  busy(true, 'Processing photo...');
+  try { (S.ph[key] = S.ph[key] || []).push(await stamp(f, title)); vib(); }
+  catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+  $('#strip-' + key).outerHTML = stripHTML(key, max, title);
+}
+function delPh(key, i) {
+  const el = $('#strip-' + key);
+  S.ph[key].splice(i, 1);
+  el.outerHTML = stripHTML(key, +el.dataset.max || 3, el.dataset.title || 'PHOTO');
+}
+function viewPh(key, i) { lightbox(S.ph[key][i]); }
+
+
+window.addEventListener('load', async () => {
+  if (/\bLine\b/i.test(navigator.userAgent) && CFG.ext) {
+    document.body.insertAdjacentHTML('afterbegin', `<div class="linebar"><div>You are in the LINE browser. For camera, GPS and sign-in to work best:</div><a class="btn gold" href="${esc(CFG.ext)}" target="_top">Open in browser</a></div>`);
+  }
+  if (QP.get('key') && DASH) {
+    busy(true, 'Loading...');
+    try { const c = await api('config', [Object.fromEntries(QP.entries())]); if (c && c.auto) { busy(false); return afterLogin(c.auto); } }
+    catch (e) { toast(e.message, 'err'); }
+    busy(false);
+  }
+  const t = LS.get(KT + 'token');
+  if (!t) return renderLogin();
+  S.token = t;
+  let cached = null;
+  try { cached = JSON.parse(LS.get(KT + 'boot') || 'null'); } catch (e) {}
+  if (cached && cached.user) {
+    S.user = cached.user;
+    document.body.className = S.user.isExec ? 'exec' : 'staff';
+    renderChrome();
+    if (S.user.isExec) return go('dash');
+    S.boot = cached; S.offset = (cached.serverTime || Date.now()) - Date.now();
+    startWatch(); getPos().catch(() => {});
+    go('home');
+    return refreshBoot();
+  }
+  busy(true, 'Signing in...');
+  try { const d = await call('getBootData', t); busy(false); startWith(d); }
+  catch (e) { busy(false); renderLogin(); }
+});
+function saveBoot() { if (S.boot && S.user && !S.user.isExec) LS.set(KT + 'boot', JSON.stringify(Object.assign({}, S.boot, { user:S.user }))); }
+async function refreshBoot() {
+  try {
+    const d = await call('getBootData', S.token);
+    S.user = d.user || S.user; S.boot = d; S.offset = d.serverTime - Date.now(); saveBoot();
+    if (S.view === 'home') renderHome();
+  } catch (e) {}
+}
+function startWith(d) {
+  S.user = d.user; S.offset = d.serverTime - Date.now();
+  document.body.className = S.user.isExec ? 'exec' : 'staff';
+  $('#view').style.padding = ''; $('#view').style.maxWidth = '';
+  renderChrome();
+  if (S.user.isExec) { LS.set(KT + 'boot', JSON.stringify({ user:S.user })); return go('dash'); }
+  S.boot = d; saveBoot();
+  startWatch(); getPos().catch(() => {});
+  go('home');
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'dash') loadDash(true); });
+
+function upc(el) { const p = el.selectionStart, v = el.value.toUpperCase(); if (v !== el.value) { el.value = v; try { el.setSelectionRange(p, p); } catch (e) {} } }
+function renderLogin() {
+  S.view = 'login'; stopDash();
+  document.body.className = '';
+  document.querySelectorAll('.space,.loadbar').forEach(e => e.remove());
+  $('#top').classList.add('hide');
+  $('#view').style.padding = '0'; $('#view').style.maxWidth = 'none';
+  $('#view').innerHTML = `<div class="login"><div class="box">
+    <div class="logo">${brandHTML()}<div class="muted small" style="margin-top:8px">${CFG.view === 'agency' ? 'Agency Dashboard' : DASH ? 'Retail Execution Dashboard' : 'Field Team • Check-in / Products / Planogram / POSM'}</div></div>
+    <div class="field"><label>Username</label><input id="lu" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="e.g. CVS01" oninput="upc(this)"></div>
+    <div class="field"><label>Password</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="characters" placeholder="••••••••" oninput="upc(this)"></div>
+    <label class="remember"><input type="checkbox" id="lrem" ${LS.get(KT + 'rem') === '0' ? '' : 'checked'}> Remember me</label>
+    <button class="btn gold" id="lb1" style="margin-top:6px">Sign in</button>
+  </div></div>`;
+
+  try { const m = JSON.parse(atob(LS.get(KT + 'cred') || '') || 'null'); if (m) { $('#lu').value = (m.u || '').toUpperCase(); $('#lp').value = (m.p || '').toUpperCase(); } } catch (e) {}
+  const go1 = async () => {
+    const u = $('#lu').value.trim().toUpperCase(), p = $('#lp').value.trim().toUpperCase();
+    if (!u || !p) return toast('Enter username and password', 'err');
+    const rem = $('#lrem').checked;
+    LS.set(KT + 'rem', rem ? '1' : '0');
+    if (rem) LS.set(KT + 'cred', btoa(JSON.stringify({ u, p }))); else LS.del(KT + 'cred');
+    busy(true, 'Signing in...');
+    try { const r = await call('login', u, p); busy(false); afterLogin(r); }
+    catch (e) { busy(false); toast(e.message, 'err'); }
+  };
+  $('#lb1').onclick = go1;
+  $('#lp').onkeydown = e => { if (e.key === 'Enter') go1(); };
+}
+async function afterLogin(r) {
+  if (DASH && !r.user.isExec) { call('logout', r.token).catch(() => {}); return toast('This link is for dashboard users only', 'err'); }
+  if (CFG.view === 'agency' && r.user.view === 'client') { call('logout', r.token).catch(() => {}); return toast('This link is for the agency team only', 'err'); }
+  S.token = r.token; S.user = r.user;
+  LS.set(KT + 'token', r.token);
+  if (r.user.isExec) return startWith({ user:r.user, serverTime:r.serverTime });
+  busy(true, 'Loading data...');
+  try { const d = await call('getBootData', S.token); busy(false); startWith(d); }
+  catch (e) { busy(false); toast(e.message, 'err'); }
+}
+async function doLogout(silent) {
+  if (!silent && !(await confirmBox('Sign out?', 'Sign out'))) return;
+  const t = S.token; S.token = null; LS.del(KT + 'token'); LS.del(KT + 'boot'); LS.del(KT + 'dash');
+  if (t && !silent) call('logout', t).catch(() => {});
+  if (S.watchId != null) { try { navigator.geolocation.clearWatch(S.watchId); } catch (e) {} S.watchId = null; }
+  renderLogin();
+}
+function renderChrome() {
+  const u = S.user;
+  $('#top').classList.remove('hide');
+  $('#top').innerHTML = `<div class="brand">${brandHTML()}<small>${u.isExec ? (u.view === 'client' ? 'Client' : 'Agency') : 'Field App'}</small></div>
+    <div class="who"><div class="nm">${esc(u.name)}<span>${u.isExec ? (u.view === 'client' ? 'Client view' : esc(u.id) + ' • Agency') : u.isSup ? esc(u.id) + ' • Supervisor' : (u.id === u.route ? '' : esc(u.id) + ' • ') + 'Route ' + esc(u.route)}</span></div>
+    ${u.isExec ? '' : `<button class="homebtn" onclick="go('home')">${ICON.home}<span>Home</span></button>`}
+    <button class="icobtn" title="Sign out" onclick="doLogout()">${ICON.out}</button></div>`;
+}
+
+
+function go(view, arg) {
+  if (S.user && S.user.isExec) view = 'dash';
+  else if (view === 'dash') view = 'home';
+  if (view !== 'dash') stopDash();
+  S.view = view;
+  window.scrollTo(0, 0);
+  ({ home: renderHome, store: renderStore, checkin: () => renderCheck('in'), checkout: () => renderCheck('out'),
+     product: renderProduct, plano: renderPlano, posm: renderPosm, expiry: renderExpiry, dash: renderDash })[view](arg);
+}
+
+
+const storeBy = key => S.boot.stores.find(s => s.key === key) || null;
+const visitsOf = key => S.boot.visits.filter(v => v.key === key).sort((a, b) => a.checkIn < b.checkIn ? 1 : -1);
+const openVisit = () => S.boot.visits.find(v => v.status === 'IN' && !v.checkOut) || null;
+const curVisit = () => S.store ? visitsOf(S.store.key)[0] : null;
+
+
+function renderHome() {
+  const b = S.boot, u = S.user, open = openVisit();
+  const doneN = new Set(b.visits.map(v => v.key)).size;
+  const myStores = u.isSup ? (S.route ? b.stores.filter(s => s.route === S.route) : b.stores) : b.stores;
+  const accs = Array.from(new Set(b.stores.map(s => s.account))).sort();
+  const hr = (nowSrv().getUTCHours() + 7) % 24;
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  $('#view').innerHTML = `
+    <div class="hello"><div><div class="muted small">${greet}</div><h2>${esc(u.name)}</h2></div>
+      <div class="muted small" style="text-align:right">${fmtTH(nowSrv()).slice(0, 10)}</div></div>
+    ${open ? `<div class="statusbar" onclick="go('store','${esc(open.key)}')" style="cursor:pointer"><div class="dot"></div>
+      <div class="grow"><div class="t">Checked in now • since ${hm(open.checkIn)}</div><div style="font-weight:700">${esc(open.account)} • ${esc(open.store)}</div></div>
+      <span class="pill" style="background:var(--gold);color:#1a1405">Go to store ›</span></div>` : ''}
+    <div class="minis">
+      <div class="mini"><b>${b.visits.length}</b><span>Check-ins today</span></div>
+      <div class="mini"><b>${doneN}</b><span>Stores visited</span></div>
+      <div class="mini"><b>${myStores.length}</b><span>Stores in route</span></div>
+    </div>
+    ${u.isSup ? `<div class="field"><select class="inp" onchange="S.route=this.value;renderHome()">
+        <option value="">All routes</option>${b.routes.map(r => `<option ${S.route === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
+    <div class="search">${ICON.search}<input placeholder="Search store / code / district" value="${esc(S.q)}" oninput="S.q=this.value;renderStoreList()"></div>
+    <div class="filters">
+      <button class="chip ${!S.acc ? 'on' : ''}" onclick="S.acc='';renderHome()">All</button>
+      ${accs.map(a => `<button class="chip ${S.acc === a ? 'on' : ''}" onclick="S.acc='${esc(a)}';renderHome()">${esc(a)}</button>`).join('')}
+    </div>
+    <div id="storeList"></div>`;
+  renderStoreList();
+}
+function renderStoreList() {
+  const b = S.boot;
+  let list = b.stores.slice();
+  if (S.user.isSup && S.route) list = list.filter(s => s.route === S.route);
+  if (S.acc) list = list.filter(s => s.account === S.acc);
+  if (S.q) { const q = S.q.toLowerCase(); list = list.filter(s => (s.name + ' ' + s.nameTh + ' ' + s.code + ' ' + s.district + ' ' + s.province).toLowerCase().includes(q)); }
+
+  list.sort((a, b2) => a.account.localeCompare(b2.account) || a.route.localeCompare(b2.route) || a.seq - b2.seq);
+  let lastAcc = '';
+  $('#storeList').innerHTML = list.length ? list.slice(0, 300).map(s => {
+    const head = s.account !== lastAcc ? `<div class="grp"><span class="${accCls(s.account)}">${esc(s.account)}</span><span>${list.filter(x => x.account === s.account).length} stores</span></div>` : '';
+    lastAcc = s.account;
+    const v = visitsOf(s.key)[0];
+    const st = v ? (v.status === 'IN' ? 'in' : 'done') : '';
+    return head + `<div class="store ${st}" onclick="go('store','${esc(s.key)}')">
+      <div class="seq">${s.seq || '-'}</div>
+      <div class="grow"><div class="nm">${esc(s.name || s.nameTh)}</div>
+        <div class="sub"><span class="${accCls(s.account)}">${esc(s.account)}</span> ${esc(s.code)} • ${esc(s.district)}${S.user.isSup ? ' • ' + esc(s.route) : ''}</div></div>
+      <div><div class="dist" data-k="${esc(s.key)}">${fmtDist(storeDist(s))}</div>
+        ${v ? `<div style="margin-top:4px">${v.status === 'IN' ? '<span class="pill ok">In store</span>' : '<span class="pill warn">Visited</span>'}</div>` : ''}</div>
+    </div>`;
+  }).join('') : '<div class="empty">No stores found</div>';
+}
+function updateDistances() {
+  document.querySelectorAll('.dist[data-k]').forEach(el => { el.textContent = fmtDist(storeDist(storeBy(el.dataset.k))); });
+}
+
+
+function renderStore(key) {
+  const s = storeBy(key || (S.store && S.store.key)); if (!s) return go('home');
+  S.store = s;
+  const v = visitsOf(s.key)[0], open = openVisit();
+  const d = storeDist(s);
+  let body = '', sticky = '';
+  if (v && v.status === 'IN') {
+    body = `<div class="statusbar"><div class="dot"></div><div class="grow"><div class="t">Checked in</div>
+        <div style="font-weight:700">${hm(v.checkIn)} • ${fmtDist(+v.inDist || 0)} away</div>${v.rIn === 'Out of range' ? '<span class="pill bad" style="margin-top:4px">⚠ Out of range</span>' : ''}</div>
+        ${v.inPhoto ? `<img src="${esc(v.inPhoto)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover" onclick="lightbox('${esc(v.inPhoto)}')">` : ''}</div>
+      ${tasksHTML(v, true)}`;
+  } else if (v && v.checkOut) {
+    body = `<div class="card"><div class="row"><div class="grow"><div class="ttl">Visit completed</div>
+        <div class="muted small">In ${hm(v.checkIn)} • Out ${hm(v.checkOut)} • ${v.duration || 0} min</div></div><span class="pill ok">DONE</span></div></div>
+      ${tasksHTML(v, false)}`;
+    if (!open) sticky = `<div class="stick"><div class="in"><button class="btn line" onclick="go('checkin')">Check in again</button></div></div>`;
+  } else if (open) {
+    body = `<div class="card" style="background:var(--warnbg)"><b>Cannot check in here yet</b>
+      <div class="small" style="margin:4px 0 12px">You have not checked out of ${esc(open.account)} • ${esc(open.store)}</div>
+      <button class="btn sm" onclick="go('store','${esc(open.key)}')">Go to check out ›</button></div>`;
+  } else {
+    body = `<div class="card bigcheck"><button class="bigbtn" onclick="go('checkin')">CHECK IN<small>Photo + GPS</small></button>
+      <div class="muted small" style="margin-top:14px">Store range: ${CFG.radius} m</div></div>`;
+  }
+  $('#view').innerHTML = `<button class="back" onclick="go('home')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <div class="card shead"><span class="${accCls(s.account)}">${esc(s.account)}</span> <span class="pill">${esc(s.route)} • Seq ${s.seq}</span>
+      <h2>${esc(s.name || s.nameTh)}</h2><div class="muted small">${esc(s.nameTh)}</div>
+      <dl class="kv"><dt>Store code</dt><dd>${esc(s.code)}</dd><dt>Area</dt><dd>${esc(s.district)}, ${esc(s.province)}</dd>
+        <dt>Distance</dt><dd>${d == null ? 'Locating...' : fmtDist(d)}</dd></dl>
+      <a class="btn line sm" style="display:inline-flex;gap:6px;margin-top:12px;text-decoration:none;align-items:center" target="_blank" href="https:\/\/www.google.com\/maps\/search\/?api=1&query=${s.lat},${s.lng}">${ICON.pin} Navigate</a>
+    </div>${body}${sticky}`;
+}
+function tasksHTML(v, canOut) {
+  const pend = t => (S.pending || {})[v.visitId + '|' + t];
+  const ck0 = on => on ? '<span class="ck donepill">✓ Done</span>' : '<span class="ck pill">To do</span>';
+  const ckT = t => { const p = pend(t); return p ? (p.state === 'saving' ? '<span class="ck pill savingpill">Saving…</span>' : '<span class="ck pill bad">Retry</span>') : ''; };
+  const ck = (on, t) => ckT(t) || ck0(on);
+  return `<div class="tasks">
+    <button class="task ${v.product ? 'done' : ''}" onclick="go('product')"><div class="ic">🧴</div><div class="tn">Product Check</div><div class="ts">Stock • OOS • Price</div>${ck(v.product, 'product')}</button>
+    <button class="task ${v.plano ? 'done' : ''}" onclick="go('plano')"><div class="ic">🗂️</div><div class="tn">Planogram</div><div class="ts">Compare to standard</div>${ck(v.plano, 'plano')}</button>
+    <button class="task ${v.posm ? 'done' : ''}" onclick="go('posm')"><div class="ic">🪧</div><div class="tn">POSM</div><div class="ts">Point-of-sale materials</div>${ck(v.posm, 'posm')}</button>
+    <button class="task exp" onclick="go('expiry')"><div class="ic">⏳</div><div class="tn">Near Expiry</div><div class="ts">Report only if found</div>${v.exp ? `<span class="ck exppill">${v.exp} reported</span>` : '<span class="ck pill">Optional</span>'}</button>
+    ${canOut ? `<button class="task out wide" onclick="go('checkout')"><div class="ic">🚪</div><div class="tn">CHECK OUT</div><div class="ts">Photo + GPS</div></button>`
+             : `<div class="task wide" style="opacity:.6"><div class="ic">✅</div><div class="tn">Checked out</div><div class="ts">${hm(v.checkOut)}</div></div>`}
+  </div>`;
+}
+
+
+function renderCheck(mode) {
+  const s = S.store; if (!s) return go('home');
+  const v = curVisit();
+  S.chk = { mode, photo:null, ok:false };
+  let warn = '';
+  if (mode === 'out' && v) {
+    const miss = [['product', 'Product Check'], ['plano', 'Planogram'], ['posm', 'POSM']].filter(t => !v[t[0]]).map(t => t[1]);
+    if (miss.length) warn = `<div class="card" style="background:var(--warnbg)"><b>Not done yet:</b> ${miss.join(', ')}</div>`;
+  }
+  $('#view').innerHTML = `<button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <h2 class="pageh">${mode === 'in' ? 'Check In' : 'Check Out'}</h2>
+    <div class="muted small" style="margin-bottom:12px">${esc(s.account)} • ${esc(s.name || s.nameTh)}</div>
+    ${warn}
+    <div class="gps" id="gpsBox" onclick="chkGps()">Locating...</div>
+    <div style="height:12px"></div>
+    <div class="photobox" id="phBox" onclick="chkPhoto()"><div><div class="cam">📷</div><b>Tap to take a selfie</b><div class="small">Time, store & name are stamped on the top-left</div></div></div>
+    <div class="stick"><div class="in"><button class="btn ${mode === 'in' ? 'gold' : ''}" id="chkBtn" disabled onclick="chkSubmit()">
+      ${mode === 'in' ? 'Confirm Check In' : 'Confirm Check Out'}</button></div></div>`;
+  chkGps();
+}
+async function chkGps() {
+  const box = $('#gpsBox'); if (!box) return;
+  box.className = 'gps'; box.textContent = 'Locating...';
+  try {
+    let p;
+    if (S.pos && Date.now() - S.pos.t < 10000) { p = S.pos; getPos(true).then(() => { if (S.view === 'checkin' || S.view === 'checkout') chkGpsShow(S.pos); }).catch(() => {}); }
+    else {
+      try { p = await getPos(true); }
+      catch (e) { if (S.pos && Date.now() - S.pos.t < 60000) p = S.pos; else throw e; }
+    }
+    chkGpsShow(p);
+  } catch (e) { S.chk.ok = false; box.className = 'gps bad'; box.innerHTML = esc(e.message) + '<br><small>Tap to retry</small>'; chkState(); }
+}
+function chkGpsShow(p) {
+  const box = $('#gpsBox'); if (!box) return;
+  const d = Math.round(hav(p.lat, p.lng, S.store.lat, S.store.lng));
+  S.chk.ok = d <= CFG.radius;
+  box.className = 'gps ' + (S.chk.ok ? 'ok' : 'bad');
+  S.chk.d = d;
+  box.innerHTML = `${ICON.pin}<div class="grow"><b>${S.chk.ok ? 'Within store range ✓' : 'Out of store range'}</b><br>
+    <span class="small">${fmtDist(d)} away (limit ${CFG.radius} m) • ±${Math.round(p.acc)} m</span>
+    ${S.chk.ok ? '' : '<br><span class="small"><b>You can still check in</b>, but it will be flagged "Out of range" for management</span>'}</div><span class="small">↻</span>`;
+  chkState();
+}
+async function chkPhoto() {
+  const f = await pickPhoto('user'); if (!f) return;
+  busy(true, 'Stamping photo...');
+  try {
+    S.chk.photo = await stamp(f, S.chk.mode === 'in' ? 'CHECK IN' : 'CHECK OUT');
+    $('#phBox').innerHTML = `<img src="${S.chk.photo}">`; vib();
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+  chkState();
+}
+function chkState() {
+  const b = $('#chkBtn'); if (!b) return;
+  b.disabled = !(S.chk.photo && S.pos);
+  const lab = S.chk.mode === 'in' ? 'Check In' : 'Check Out';
+  b.classList.toggle('warnbtn', !!(S.pos && S.chk.d != null && !S.chk.ok));
+  b.textContent = (S.pos && S.chk.d != null && !S.chk.ok) ? '⚠ Confirm ' + lab + ' (Out of range)' : 'Confirm ' + lab;
+}
+function outsideBox() {
+  return new Promise(res => {
+    modal(`<div style="text-align:center"><div style="font-size:44px">📍</div><h3 style="margin:4px 0 6px">You are out of store range</h3>
+      <p class="muted" style="margin:0 0 14px"><b style="color:var(--bad)">${fmtDist(S.chk.d)}</b> from store (limit ${CFG.radius} m)<br>This will be flagged "Out of range" for management</p></div>
+      <textarea class="inp" id="oNote" rows="2" placeholder="Reason (optional) e.g. GPS drift, store moved floor"></textarea>
+      <div class="row" style="margin-top:14px"><button class="btn line" id="oNo">Cancel</button><button class="btn warnbtn" id="oYes">Confirm</button></div>`);
+    $('#oNo').onclick = () => { closeModal(); res(null); };
+    $('#oYes').onclick = () => { const n = $('#oNote').value.trim(); closeModal(); res({ note:n }); };
+  });
+}
+async function chkSubmit() {
+  const s = S.store, p = S.pos, c = S.chk;
+  c.note = '';
+  if (!c.ok) { const r = await outsideBox(); if (!r) return; c.note = r.note; }
+  busy(true, c.mode === 'in' ? 'Checking in...' : 'Checking out...');
+  try {
+    if (c.mode === 'in') {
+      const r = await call('checkIn', S.token, { key:s.key, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note });
+      S.boot.visits.push({ visitId:r.visitId, key:s.key, account:s.account, code:s.code, store:s.name || s.nameTh, route:s.route,
+        checkIn:r.checkIn, checkOut:'', inDist:r.dist, inPhoto:r.photo, status:'IN', rIn:r.rIn, product:false, plano:false, posm:false });
+      toast(r.rIn === 'Out of range' ? 'Checked in (out of range) ' + hm(r.checkIn) : 'Checked in ' + hm(r.checkIn), r.rIn === 'Out of range' ? '' : 'ok');
+    } else {
+      const v = curVisit();
+      const r = await call('checkOut', S.token, { visitId:v.visitId, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note });
+      Object.assign(v, { checkOut:r.checkOut, duration:r.duration, outPhoto:r.photo, status:'DONE', rOut:r.rOut });
+      toast('Checked out • ' + r.duration + ' min in store', 'ok');
+    }
+    saveBoot(); vib(30); busy(false); go('store', s.key);
+  } catch (e) { busy(false); toast(e.message, 'err'); }
+}
+
+
+async function visitData(v) {
+  if (S.vd[v.visitId]) return S.vd[v.visitId];
+  if (v.product || v.plano || v.posm || v.exp) {
+    busy(true, 'Loading saved data...');
+    try { S.vd[v.visitId] = await call('getVisitData', S.token, v.visitId); } finally { busy(false); }
+    return S.vd[v.visitId];
+  }
+  return { product:[], shelfPhotos:[], plano:null, posm:[], expiry:[] };
+}
+async function renderProduct() {
+  const v = curVisit(); if (!v) return go('store');
+  const vd = await visitData(v);
+  const items = {};
+  S.boot.products.forEach(p => {
+    const o = vd.product.find(x => String(x.no) === String(p.no));
+    items[p.no] = o ? { status:o.status, stock:o.stock, priceMatch:o.priceMatch === '-' ? '' : o.priceMatch, actualPrice:o.actualPrice } : { stock:'' };
+  });
+  S.pf = { items };
+  S.ph.shelf = (vd.shelfPhotos || []).slice();
+  $('#view').innerHTML = `<div class="row"><button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button><span class="grow"></span><b id="pcnt" class="small"></b></div>
+    <div class="prog"><i id="pbar"></i></div>
+    <div id="plist" onclick="pClick(event)" oninput="pInput(event)">${S.boot.products.map((p, i) => pCard(p, i)).join('')}</div>
+    <div class="card"><div class="ttl">Shelf photos</div><div class="muted small">At least 1 photo (max 3)</div>${stripHTML('shelf', 3, 'SHELF')}</div>
+    <div class="stick"><div class="in"><button class="btn gold" onclick="pSave()">Save Product Check</button></div></div>`;
+  pDrawHead();
+}
+function pDone(f) { return !!f && (f.status === 'OOS' || (f.status === 'In Stock' && +f.stock > 0 && f.priceMatch && (f.priceMatch === 'Match' || f.actualPrice))); }
+function pWhy(f) { if (!f || !f.status) return 'select In Stock / OOS'; if (!(+f.stock > 0)) return 'enter stock quantity'; return 'enter actual shelf price'; }
+function pCard(p, i) {
+  const f = S.pf.items[p.no], no = esc(p.no);
+  const on = (k, v2, cl) => f[k] === v2 ? 'on ' + cl : '';
+  return `<div class="pc ${pDone(f) ? 'done' : ''}" id="pc-${no}" data-no="${no}">
+    <div class="pc-h">
+      ${p.img ? `<img class="pimg sm" src="${esc(p.img)}" data-act="img" loading="lazy" onerror="this.outerHTML='<div class=&quot;pimg sm&quot;>NO IMG</div>'">` : '<div class="pimg sm">NO IMG</div>'}
+      <div class="grow"><div class="pc-name">${esc(p.short || p.en)}</div><div class="pc-sub">${esc(p.th)}</div></div>
+      <div class="pc-no">${pDone(f) ? '✓' : i + 1}</div>
+    </div>
+    <div class="pc-r">
+      <div class="seg2"><button data-act="status" data-val="In Stock" class="${on('status', 'In Stock', 'g')}">✓ In Stock</button>
+        <button data-act="status" data-val="OOS" class="${on('status', 'OOS', 'r')}">✕ OOS</button></div>
+      ${f.status === 'In Stock' ? `<div class="stp sm"><button data-act="dec">−</button><input type="number" inputmode="numeric" min="0" placeholder="Qty" data-f="stock" value="${esc(f.stock)}"><button data-act="inc">+</button></div>` : ''}
+    </div>
+    ${f.status === 'In Stock' ? `<div class="pc-r">
+      <span class="lbl" style="white-space:nowrap">Price</span>
+      <div class="seg2 grow"><button data-act="priceMatch" data-val="Match" class="${on('priceMatch', 'Match', 'g')}">Match ฿${p.price}</button>
+        <button data-act="priceMatch" data-val="Not Match" class="${on('priceMatch', 'Not Match', 'y')}">Not Match</button></div>
+      ${f.priceMatch === 'Not Match' ? `<input class="inp pr" type="number" inputmode="decimal" placeholder="฿ Actual" data-f="actualPrice" value="${esc(f.actualPrice)}">` : ''}
+    </div>` : ''}
+  </div>`;
+}
+function pRedraw(no) {
+  const i = S.boot.products.findIndex(x => String(x.no) === String(no));
+  const el = $('#pc-' + CSS.escape(no));
+  el.outerHTML = pCard(S.boot.products[i], i);
+  pDrawHead();
+}
+function pClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.pc'), no = card.dataset.no, f = S.pf.items[no];
+  const act = b.dataset.act;
+  if (act === 'img') return lightbox(b.src);
+  if (act === 'inc' || act === 'dec') {
+    f.stock = Math.max(0, (parseInt(f.stock, 10) || 0) + (act === 'inc' ? 1 : -1));
+    card.querySelector('[data-f="stock"]').value = f.stock; vib(6);
+    card.classList.toggle('done', pDone(f)); card.classList.remove('miss'); card.querySelector('.pc-no').textContent = pDone(f) ? '✓' : (S.boot.products.findIndex(x => String(x.no) === no) + 1);
+    return pDrawHead();
+  }
+  f[act] = b.dataset.val; vib();
+  if (act === 'status' && b.dataset.val === 'In Stock' && !f.priceMatch) f.priceMatch = 'Match';
+  pRedraw(no);
+  if (act === 'status' && b.dataset.val === 'In Stock') { const inp = $('#pc-' + CSS.escape(no) + ' [data-f="stock"]'); if (inp && !inp.value) inp.focus(); }
+}
+function pInput(e) {
+  const t = e.target; if (!t.dataset.f) return;
+  const card = t.closest('.pc'), no = card.dataset.no, f = S.pf.items[no];
+  f[t.dataset.f] = t.value;
+  card.classList.toggle('done', pDone(f)); card.classList.remove('miss');
+  card.querySelector('.pc-no').textContent = pDone(f) ? '✓' : (S.boot.products.findIndex(x => String(x.no) === no) + 1);
+  pDrawHead();
+}
+function pDrawHead() {
+  const P = S.boot.products, N = P.length, n = P.filter(p => pDone(S.pf.items[p.no])).length;
+  $('#pcnt').textContent = 'Done ' + n + ' / ' + N; $('#pbar').style.width = pct(n, N) + '%';
+}
+async function pSave() {
+  const P = S.boot.products;
+  const miss = P.findIndex(p => !pDone(S.pf.items[p.no]));
+  if (miss >= 0) {
+    P.forEach(p => { const el = $('#pc-' + CSS.escape(p.no)); if (el) el.classList.toggle('miss', !pDone(S.pf.items[p.no])); });
+    toast('Product #' + (miss + 1) + ': ' + pWhy(S.pf.items[P[miss].no]), 'err');
+    $('#pc-' + CSS.escape(P[miss].no)).scrollIntoView({ behavior:'smooth', block:'center' }); return;
+  }
+  if (!S.ph.shelf.length) return toast('Please take at least 1 shelf photo', 'err');
+  const v = curVisit();
+  const items = P.map(p => { const f = S.pf.items[p.no];
+    return { no:p.no, barcode:p.barcode, name:p.en || p.th, edlp:p.price, status:f.status, stock:f.stock || 0, facing:'', priceMatch:f.priceMatch || '', actualPrice:f.actualPrice || '' }; });
+  vdPatch(v, { product: items.map(i => ({ no:i.no, status:i.status, stock:i.stock, priceMatch:i.priceMatch, actualPrice:i.actualPrice })), shelfPhotos: S.ph.shelf.slice() });
+  bgSave(v, 'product', 'saveProductCheck', { visitId:v.visitId, items, photos:S.ph.shelf.slice() }, 'Product Check');
+}
+
+
+async function renderPlano() {
+  const v = curVisit(); if (!v) return go('store');
+  const vd = await visitData(v);
+  const refs = S.boot.plano[String(S.store.account).toUpperCase()] || [];
+  S.planoF = { result: vd.plano ? vd.plano.result : '', note: vd.plano ? vd.plano.note : '' };
+  S.ph.plano = vd.plano ? vd.plano.photos.slice() : [];
+  $('#view').innerHTML = `<button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <h2 class="pageh">Planogram</h2><div class="muted small" style="margin-bottom:12px">${esc(S.store.account)} • ${esc(S.store.name || S.store.nameTh)}</div>
+    <div class="card"><div class="ttl" style="margin-bottom:8px">① Standard planogram</div>
+      ${refs.length ? `<div class="refs">${refs.map(u => `<img src="${esc(u)}" onclick="lightbox('${esc(u)}')">`).join('')}</div>`
+                    : '<div class="muted small">No standard image in the Parnogram sheet for this account</div>'}</div>
+    <div class="card"><div class="ttl">② Actual shelf photo</div><div class="muted small">Show the full shelf (max 3 photos)</div>${stripHTML('plano', 3, 'PLANOGRAM')}</div>
+    <div class="card"><div class="ttl">③ Result</div>
+      <div class="bigseg" id="plSeg"><button data-v="Match"><i>✓</i>Match</button><button data-v="Not Match"><i>✕</i>Not Match</button></div>
+      <textarea class="inp" id="plNote" rows="3" style="margin-top:12px" placeholder="Note e.g. wrong position, missing products">${esc(S.planoF.note)}</textarea></div>
+    <div class="stick"><div class="in"><button class="btn gold" onclick="plSave()">Save Planogram</button></div></div>`;
+  const seg = $('#plSeg');
+  const paint = () => seg.querySelectorAll('button').forEach(b => b.className = S.planoF.result === b.dataset.v ? 'on ' + (b.dataset.v === 'Match' ? 'g' : 'r') : '');
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; S.planoF.result = b.dataset.v; vib(); paint(); };
+  paint();
+}
+async function plSave() {
+  const v = curVisit(); S.planoF.note = $('#plNote').value.trim();
+  if (!S.ph.plano.length) return toast('Please take at least 1 shelf photo', 'err');
+  if (!S.planoF.result) return toast('Please select Match / Not Match', 'err');
+  if (S.planoF.result === 'Not Match' && !S.planoF.note) return toast('Please add a note for Not Match', 'err');
+  vdPatch(v, { plano: { result:S.planoF.result, note:S.planoF.note, photos:S.ph.plano.slice() } });
+  bgSave(v, 'plano', 'savePlanogram', { visitId:v.visitId, result:S.planoF.result, note:S.planoF.note, photos:S.ph.plano.slice() }, 'Planogram');
+}
+
+
+function posmItems() {
+  const acc = String(S.store.account).toUpperCase();
+  return S.boot.posm.filter(p => { const a = String(p.account || 'All').toUpperCase(); return a === 'ALL' || a.split(/\s*,\s*/).indexOf(acc) >= 0; });
+}
+async function renderPosm() {
+  const v = curVisit(); if (!v) return go('store');
+  const vd = await visitData(v);
+  const items = posmItems();
+  S.posmF = {};
+  items.forEach(p => { const o = vd.posm.find(x => x.id === p.id); S.posmF[p.id] = { status:o ? o.status : '', note:o ? o.note : '', photo:o ? o.photo : '' }; });
+  $('#view').innerHTML = `<button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <h2 class="pageh">POSM</h2><div class="muted small" style="margin-bottom:12px">${esc(S.store.account)} • ${esc(S.store.name || S.store.nameTh)}</div>
+    <div id="posmList">${items.length ? items.map(posmCard).join('') : '<div class="card empty">No POSM items for this account<br>Add them in the POSM sheet</div>'}</div>
+    ${items.length ? `<div class="stick"><div class="in"><button class="btn gold" onclick="posmSave()">Save POSM</button></div></div>` : ''}`;
+}
+function posmCard(p) {
+  const f = S.posmF[p.id];
+  const b = (v2, cl) => `<button data-val="${v2}" onclick="posmSet('${esc(p.id)}','${v2}')" class="${f.status === v2 ? 'on ' + cl : ''}">${v2 === 'Available' ? '✓ ' : v2 === 'Missing' ? '✕ ' : '⚠ '}${v2}</button>`;
+  const ref = (p.refs || {})[String(S.store.account).toUpperCase()];
+  return `<div class="pcard ${f.status ? 'done' : ''}" id="pm-${esc(p.id)}">
+    ${ref ? `<div class="pmref"><img src="${esc(ref)}" loading="lazy" onclick="lightbox(this.src)" onerror="this.parentNode.remove()"><span>Standard</span></div>` : ''}
+    <div class="row"><div class="grow"><div class="pc-name">${esc(p.name)}</div><div class="pc-sub">${f.status ? '✓ ' + esc(f.status) : 'Select status'}</div></div>
+      ${f.photo ? `<img src="${esc(f.photo)}" class="pimg" style="object-fit:cover" onclick="lightbox(S.posmF['${esc(p.id)}'].photo)">`
+                : `<button class="btn line sm" onclick="posmPhoto('${esc(p.id)}')">📷 Photo</button>`}</div>
+    <div class="seg2" style="margin-top:10px">${b('Available', 'g')}${b('Missing', 'r')}${b('Damaged', 'y')}</div>
+    ${f.status && f.status !== 'Available' ? `<input class="inp" style="margin-top:10px" placeholder="Note" value="${esc(f.note)}" oninput="S.posmF['${esc(p.id)}'].note=this.value">` : ''}
+    ${f.photo ? `<button class="btn line sm" style="margin-top:10px" onclick="posmPhoto('${esc(p.id)}')">📷 Retake</button>` : ''}
+  </div>`;
+}
+function posmSet(id, v2) { S.posmF[id].status = v2; vib(); const p = posmItems().find(x => x.id === id); $('#pm-' + CSS.escape(id)).outerHTML = posmCard(p); }
+async function posmPhoto(id) {
+  const f = await pickPhoto('environment'); if (!f) return;
+  busy(true, 'Processing photo...');
+  try { S.posmF[id].photo = await stamp(f, 'POSM'); } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+  const p = posmItems().find(x => x.id === id); $('#pm-' + CSS.escape(id)).outerHTML = posmCard(p);
+}
+async function posmSave() {
+  const items = posmItems();
+  const miss = items.filter(p => !S.posmF[p.id].status);
+  if (miss.length) { toast(miss.length + ' item(s) have no status', 'err'); $('#pm-' + CSS.escape(miss[0].id)).scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  const v = curVisit();
+  const pItems = items.map(p => Object.assign({ id:p.id, name:p.name }, S.posmF[p.id]));
+  vdPatch(v, { posm: pItems.map(x => ({ id:x.id, status:x.status, note:x.note, photo:x.photo })) });
+  bgSave(v, 'posm', 'savePOSM', { visitId:v.visitId, items:pItems }, 'POSM');
+}
+
+
+function todayStr() { return new Date(Date.now() + S.offset + 7 * 3600e3).toISOString().slice(0, 10); }
+function dLeft(exp) { if (!/^\d{4}-\d{2}-\d{2}$/.test(exp || '')) return null; return Math.round((Date.parse(exp + 'T00:00:00Z') - Date.parse(todayStr() + 'T00:00:00Z')) / 864e5); }
+function expBadge(exp, alert) {
+  const d = dLeft(exp); if (d == null) return '';
+  if (d < 0) return `<span class="xb red">Expired ${-d}d ago</span>`;
+  if (d <= alert) return `<span class="xb amber">${d} days left</span>`;
+  return `<span class="xb gray">${d} days • not near expiry</span>`;
+}
+async function renderExpiry() {
+  const v = curVisit(); if (!v) return go('store');
+  const vd = await visitData(v);
+  S.ex = {};
+  S.boot.products.forEach(p => S.ex[p.no] = []);
+  (vd.expiry || []).forEach(r => { if (S.ex[r.no]) S.ex[r.no].push({ exp:r.exp, qty:r.qty, photo:r.photo, note:r.note }); });
+  $('#view').innerHTML = `<button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <h2 class="pageh">Near Expiry Report</h2><div class="muted small" style="margin-bottom:6px">${esc(S.store.account)} • ${esc(S.store.name || S.store.nameTh)}</div>
+    <div class="card small" style="padding:12px 14px">Add only products you <b>found near expiry</b> on the shelf. Leave the rest empty.</div>
+    <div id="exList" onclick="exClick(event)" onchange="exInput(event)" oninput="exInput(event)">${S.boot.products.map(exCard).join('')}</div>
+    <div class="stick"><div class="in"><button class="btn gold" onclick="exSave()">Save Near Expiry Report</button></div></div>`;
+}
+function exCard(p) {
+  const lots = S.ex[p.no], no = esc(p.no), alert = p.alertDays || 90;
+  return `<div class="pc exc ${lots.length ? 'has' : ''}" id="ex-${no}" data-no="${no}">
+    <div class="pc-h">${p.img ? `<img class="pimg sm" src="${esc(p.img)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;pimg sm&quot;>NO IMG</div>'">` : '<div class="pimg sm">NO IMG</div>'}
+      <div class="grow"><div class="pc-name">${esc(p.short || p.en)}</div><div class="pc-sub">Alert: ≤ ${alert} days before expiry</div></div>
+      ${lots.length ? `<span class="xcount">${lots.length}</span>` : ''}</div>
+    ${lots.map((l, i) => `<div class="lot" data-i="${i}">
+      <label class="lf"><span>EXP date</span><input type="date" data-f="exp" value="${esc(l.exp)}" min="2000-01-01"></label>
+      <div class="lf"><span>Qty</span><div class="stp sm"><button data-act="dec">−</button><input type="number" inputmode="numeric" min="1" data-f="qty" value="${esc(l.qty)}" placeholder="0"><button data-act="inc">+</button></div></div>
+      <div class="lotfoot"><span data-badge>${expBadge(l.exp, alert)}</span>
+        ${l.photo ? `<img class="lotph" src="${esc(l.photo)}" data-act="view">` : ''}
+        <button class="minib" data-act="photo">📷 ${l.photo ? 'Retake' : 'Label photo'}</button>
+        <button class="minib del" data-act="del">✕</button></div>
+    </div>`).join('')}
+    <button class="addlot" data-act="add">＋ Add near-expiry lot</button>
+  </div>`;
+}
+function exRedraw(no) { const p = S.boot.products.find(x => String(x.no) === String(no)); $('#ex-' + CSS.escape(no)).outerHTML = exCard(p); }
+async function exClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.pc'), no = card.dataset.no, lots = S.ex[no];
+  const lotEl = b.closest('.lot'), i = lotEl ? +lotEl.dataset.i : -1, act = b.dataset.act;
+  if (act === 'add') { lots.push({ exp:'', qty:1, photo:'', note:'' }); vib(); exRedraw(no); return; }
+  if (act === 'del') { lots.splice(i, 1); vib(); return exRedraw(no); }
+  if (act === 'inc' || act === 'dec') { lots[i].qty = Math.max(1, (parseInt(lots[i].qty, 10) || 0) + (act === 'inc' ? 1 : -1)); lotEl.querySelector('[data-f=qty]').value = lots[i].qty; return vib(6); }
+  if (act === 'view') return lightbox(lots[i].photo);
+  if (act === 'photo') {
+    const f = await pickPhoto('environment'); if (!f) return;
+    busy(true, 'Processing photo...');
+    try { lots[i].photo = await stamp(f, 'EXPIRY'); } catch (er) { toast(er.message, 'err'); } finally { busy(false); }
+    exRedraw(no);
+  }
+}
+function exInput(e) {
+  const t = e.target; if (!t.dataset.f) return;
+  const card = t.closest('.pc'), no = card.dataset.no, i = +t.closest('.lot').dataset.i;
+  S.ex[no][i][t.dataset.f] = t.value;
+  if (t.dataset.f === 'exp') { const p = S.boot.products.find(x => String(x.no) === no); t.closest('.lot').querySelector('[data-badge]').innerHTML = expBadge(t.value, p.alertDays || 90); }
+}
+async function exSave() {
+  const items = [];
+  for (const p of S.boot.products) {
+    for (const l of S.ex[p.no]) {
+      if (!l.exp) { toast('Enter EXP date for ' + (p.short || p.en), 'err'); return $('#ex-' + CSS.escape(p.no)).scrollIntoView({ behavior:'smooth', block:'center' }); }
+      if (!(+l.qty > 0)) { toast('Enter quantity for ' + (p.short || p.en), 'err'); return $('#ex-' + CSS.escape(p.no)).scrollIntoView({ behavior:'smooth', block:'center' }); }
+      items.push({ no:p.no, barcode:p.barcode, name:p.en || p.th, exp:l.exp, qty:l.qty, photo:l.photo, note:l.note });
+    }
+  }
+  const v = curVisit();
+  if (!items.length && !v.exp) { toast('Nothing to report — no near-expiry products added'); return go('store'); }
+  vdPatch(v, { expiry: items.map(x => ({ no:x.no, exp:x.exp, qty:x.qty, photo:x.photo, note:x.note })) });
+  bgSave(v, 'exp', 'saveExpiry', { visitId:v.visitId, items }, 'Near Expiry', items.length);
+}
+
+
+function vdPatch(v, patch) {
+  S.vd[v.visitId] = Object.assign({ product:[], shelfPhotos:[], plano:null, posm:[], expiry:[] }, S.vd[v.visitId] || {}, patch);
+}
+function bgSave(v, task, fn, payload, label, val) {
+  const id = v.visitId + '|' + task;
+  const prev = v[task];
+  v[task] = task === 'exp' ? val : true;
+  S.pending = S.pending || {};
+  S.pending[id] = { v, task, fn, payload, label, val, prev, state:'saving' };
+  saveBoot(); vib(30);
+  go('store');
+  toast('Saving ' + label + '...', '');
+  saveChip();
+  call(fn, S.token, payload).then(() => {
+    delete S.pending[id]; saveChip(); saveBoot();
+    toast(label + ' saved ✓', 'ok');
+    if (S.view === 'store') renderStore();
+  }).catch(e => {
+    const p = S.pending[id]; if (!p) return;
+    p.state = 'failed'; p.err = /network|failed to fetch|timeout|NetworkError/i.test(e.message) ? 'No internet' : e.message;
+    v[task] = prev; saveBoot(); saveChip();
+    toast(label + ' not saved – ' + p.err + '. Tap Retry.', 'err');
+    if (S.view === 'store') renderStore();
+  });
+}
+function retrySave(id) {
+  const p = S.pending && S.pending[id]; if (!p) return;
+  const cur = S.view;
+  bgSave(p.v, p.task, p.fn, p.payload, p.label, p.val);
+  if (cur !== 'store') go(cur);
+}
+function saveChip() {
+  let el = $('#savechip');
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="savechip"></div>'); el = $('#savechip'); }
+  const list = Object.keys(S.pending || {}).map(k => Object.assign({ id:k }, S.pending[k]));
+  if (!list.length) { el.className = ''; el.innerHTML = ''; return; }
+  el.className = 'on';
+  el.innerHTML = list.map(p => p.state === 'saving'
+    ? `<div class="sc saving"><span class="spin2"></span>Saving ${esc(p.label)}...</div>`
+    : `<div class="sc failed">⚠ ${esc(p.label)} not saved <button onclick="retrySave('${esc(p.id)}')">Retry</button></div>`).join('');
+}
+
+
+const REFRESH_SEC = 60;
+const AC = { WATSONS:'#19c6c1', BEAUTRIUM:'#ff5fa2', EVEANDBOY:'#9b7bff' };
+const accColor = a => AC[String(a || '').toUpperCase()] || '#e8c468';
+function stopDash() {
+  clearInterval(S.timer); S.timer = null;
+  if (S.raf) cancelAnimationFrame(S.raf); S.raf = null;
+}
+function renderDash() {
+  if (!S.df) S.df = { from:'', to:'', route:'', account:'', user:'', q:'1' };
+  if (!$('.space')) document.body.insertAdjacentHTML('afterbegin', '<div class="space"><div class="floor"></div></div><div class="loadbar" id="lbar"></div>');
+  $('#view').innerHTML = `<div class="dx">
+    <div class="hd"><h2>${S.user.view === 'client' ? 'Retail Execution Dashboard' : 'Agency Dashboard'}</h2><span class="live"><i></i>LIVE</span>
+      <span class="upd" id="upd">Loading...</span>
+      <div class="xbtns"><button onclick="exportExcel()">⬇ Excel</button><button onclick="exportPDF()">🖨 PDF</button></div></div>
+    <div class="panel" id="dfil"></div>
+    <div id="dbody">${skeleton()}</div></div>`;
+  const cache = LS.get(KT + 'dash_' + (S.user.view || 'agency'));
+  if (cache) { try { const c = JSON.parse(cache); if (c && c.kpi) { S.dash = c; drawDash(false); } } catch (e) {} }
+  loadDash(false);
+  clearInterval(S.timer);
+  S.timer = setInterval(() => { if (!document.hidden) loadDash(true); }, REFRESH_SEC * 1000);
+}
+function skeleton() {
+  return `<div class="kp">${'<div class="skel" style="height:118px"></div>'.repeat(8)}</div>
+    <div class="g3"><div class="skel" style="height:460px"></div><div class="skel" style="height:460px"></div></div>`;
+}
+function lbar(on) { const b = $('#lbar'); if (!b) return; if (on) { b.style.opacity = 1; b.style.width = '70%'; } else { b.style.width = '100%'; setTimeout(() => { b.style.opacity = 0; b.style.width = 0; }, 400); } }
+let dashReq = 0;
+async function loadDash(silent) {
+  const my = ++dashReq;
+  lbar(true);
+  try {
+    const d = await call('getDashboard', S.token, S.df);
+    if (my !== dashReq || S.view !== 'dash') return;
+    const live = silent && S.dash;
+    S.dash = d;
+    S.df = Object.assign(S.df, d.filters);
+    LS.set(KT + 'dash_' + (S.user.view || 'agency'), JSON.stringify(d));
+    drawDash(live);
+  } catch (e) { if (!silent) toast(e.message, 'err'); }
+  finally { lbar(false); }
+}
+function dClear() { S.df = { from:'', to:'', route:'', account:'', user:'', q:'1' }; loadDash(false); }
+function dSet(k, v) { S.df[k] = v; S.df.q = ''; loadDash(false); }
+function dQuick(n) {
+  const today = (S.dash && S.dash.today) || new Date().toISOString().slice(0, 10);
+  const t = new Date(today + 'T00:00:00Z');
+  S.df.to = today; S.df.q = String(n);
+  S.df.from = n === 'm' ? today.slice(0, 8) + '01' : new Date(t.getTime() - (n - 1) * 864e5).toISOString().slice(0, 10);
+  loadDash(false);
+}
+
+function ring(p, color, label) {
+  const r = 30, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 80 80" style="color:${color}"><circle class="bg" cx="40" cy="40" r="${r}"/>
+    <circle class="fg" cx="40" cy="40" r="${r}" stroke="${color}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - Math.min(100, p) / 100)).toFixed(1)}" transform="rotate(-90 40 40)"/>
+    <text x="40" y="41"><tspan class="cu" data-to="${p}" data-suf="%">0</tspan></text></svg>${label ? `<div>${label}</div>` : ''}`;
+}
+function kcard(cls, label, value, sub, extra, suf) {
+  return `<div class="k3 tilt ${cls || ''}">${extra || ''}<div class="grow"><div class="l">${label}</div>
+    <div class="v"><span class="cu" data-to="${value}">0</span>${suf ? `<small> ${suf}</small>` : ''}</div><div class="s">${sub}</div></div></div>`;
+}
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  r = Math.round(Math.min(255, r * f)); g = Math.round(Math.min(255, g * f)); b = Math.round(Math.min(255, b * f));
+  return `rgb(${r},${g},${b})`;
+}
+function col3(h, color, i) { return `--h:${h}%;--c1:${shade(color, 1.1)};--c2:${shade(color, .7)};--c3:${shade(color, .45)};--c4:${shade(color, 1.35)};--d:${(i * 0.05).toFixed(2)}s`; }
+function cols3d(rows, max) {
+  if (!rows.length) return '<div class="empty">No data yet</div>';
+  return `<div class="cols">${rows.map((r, i) => `<div class="cw" title="${esc(r.title || r.l)}"><div class="cv">${esc(r.v)}</div>
+    <div class="c3" style="${col3(max ? Math.max(1, r.n * 100 / max) : 1, r.c, i)}"></div><div class="cl">${esc(r.l)}</div></div>`).join('')}</div>`;
+}
+function hbars(rows) {
+  return rows.map((r, i) => `<div class="hb"><div class="n" title="${esc(r.n)}">${esc(r.n)}</div><div class="tr">${r.parts.map(p =>
+    `<i style="width:${r.max ? p.v * 100 / r.max : 0}%;background-color:${p.c};animation-delay:${i * 0.06}s"></i>`).join('')}</div><div class="vv">${esc(r.lab)}</div></div>`).join('');
+}
+function countUp(root) {
+  root.querySelectorAll('.cu').forEach(el => {
+    const to = +el.dataset.to || 0, key = el.closest('[data-k]') ? el.closest('[data-k]').dataset.k : null;
+    const from = +(el.dataset.from || 0), suf = el.dataset.suf || '';
+    const t0 = performance.now(), dur = 1100;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString('th-TH') + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  setTimeout(() => root.querySelectorAll('.ring .fg').forEach(c => c.style.strokeDashoffset = c.dataset.off), 60);
+}
+function tilt(root) {
+  if (!matchMedia('(hover:hover)').matches) return;
+  root.querySelectorAll('.tilt').forEach(el => {
+    el.onmousemove = e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.transform = `rotateY(${(x - .5) * 14}deg) rotateX(${(.5 - y) * 12}deg) translateZ(8px)`;
+      el.style.setProperty('--mx', x * 100 + '%'); el.style.setProperty('--my', y * 100 + '%'); };
+    el.onmouseleave = () => { el.style.transform = ''; };
+  });
+}
+function drawDash(live) {
+  const D = S.dash, k = D.kpi, f = D.filters, o = D.options;
+  const CL = D.view === 'client';
+  const prev = live ? (S.prevK || {}) : {};
+  $('#upd').textContent = 'Updated ' + D.updated + ' • auto-refresh every ' + REFRESH_SEC + 's';
+  $('#dfil').innerHTML = `<div class="dfil">
+      <div class="f"><label>FROM</label><input type="date" value="${f.from}" onchange="dSet('from',this.value)"></div>
+      <div class="f"><label>TO</label><input type="date" value="${f.to}" onchange="dSet('to',this.value)"></div>
+      <div class="f"><label>ROUTE</label><select onchange="dSet('route',this.value)"><option value="">All</option>${o.routes.map(r => `<option ${f.route === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      ${CL ? '' : `<div class="f"><label>STAFF</label><select onchange="dSet('user',this.value)"><option value="">All</option>${o.users.map(u => `<option value="${esc(u.id)}" ${f.user === u.id ? 'selected' : ''}>${esc(u.name)} (${esc(u.id)})</option>`).join('')}</select></div>`}
+      <div class="f"><label>ACCOUNT</label><select onchange="dSet('account',this.value)"><option value="">All</option>${o.accounts.map(a => `<option ${f.account === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+      <div class="qk">${[[1, 'Today'], [7, '7 days'], [30, '30 days'], ['m', 'This month']].map(q => `<button class="${String(S.df.q) === String(q[0]) ? 'on' : ''}" onclick="dQuick(${q[0] === 'm' ? "'m'" : q[0]})">${q[1]}</button>`).join('')}
+        <button onclick="loadDash(false)" title="Refresh">↻</button>
+        <button class="clr ${(f.route || f.account || f.user || f.from !== D.today || f.to !== D.today) ? 'act' : ''}" onclick="dClear()">✕ Clear filters</button></div></div>`;
+
+  const skuAvail = x => k.storesTotal ? Math.max(0, 100 * (1 - x.oosStores / k.storesTotal)) : 100;
+  const avgAvail = D.bySku.length ? D.bySku.reduce((t, x) => t + skuAvail(x), 0) / D.bySku.length : 100;
+  S.avgAvail = avgAvail;
+  const plR = pct(k.planoOk, k.planoTotal), poR = pct(k.posmOk, k.posmTotal), cov = pct(k.storesVisited, k.storesTotal);
+  const C = { ok:'#2ee59d', bad:'#ff5d6c', am:'#ffb547', c:'#35d0ff', g:'#e8c468' };
+  const tn = u => u ? `<img class="tn" src="${esc(u)}" onclick="lightbox('${esc(u)}')" loading="lazy">` : '<span class="m">-</span>';
+  const ac = acTag;
+  const sl = (key, name) => `<a class="sl" onclick="openStore('${esc(key)}')">${esc(name)}</a>`;
+
+  const body = $('#dbody');
+  body.innerHTML = `
+    <div class="kp k5">
+      <div class="k3 tilt hero">${ring(cov, C.c)}<div class="grow"><div class="l">Store Coverage</div><div class="v" style="font-size:24px"><span class="cu" data-to="${k.storesVisited}">0</span><small> / ${k.storesTotal} stores</small></div><div class="s">${k.visits} visits${CL ? '' : ` • <span class="pulse-dot"></span>${k.inStore} in store now`}</div></div></div>
+      <div class="k3 tilt">${ring(Math.floor(avgAvail), availColor(avgAvail))}<div class="grow"><div class="l">Availability</div><div class="v" style="font-size:24px">${fmtPct(avgAvail)}<small>%</small></div><div class="s">${D.bySku.reduce((t, x) => t + x.oosStores, 0)} OOS found</div></div></div>
+      <div class="k3 tilt">${ring(plR, C.ok)}<div class="grow"><div class="l">Planogram Match</div><div class="v" style="font-size:24px"><span class="cu" data-to="${k.planoOk}">0</span><small> / ${k.planoTotal}</small></div><div class="s">stores checked</div></div></div>
+      <div class="k3 tilt">${ring(poR, C.g)}<div class="grow"><div class="l">POSM Complete</div><div class="v" style="font-size:24px"><span class="cu" data-to="${k.posmOk}">0</span><small> / ${k.posmTotal}</small></div><div class="s">POSM items</div></div></div>
+      ${kcard('', 'EDLP Price Mismatch', k.priceBad, 'issues found', '', 'SKU')}
+    </div>
+
+    <div class="g3">
+      <div class="panel"><h3>🛰️ 3D Store Map <span class="sub">Drag to rotate • tap a store for details • pillar height = visits</span></h3>
+        <div class="legend" style="margin-bottom:8px">${Object.keys(AC).map(a => `<span><i style="background:${AC[a]}"></i>${a}</span>`).join('')}<span><i style="background:#3b475e"></i>Not visited</span><span><i style="background:#2ee59d;border-radius:50%"></i>In store now</span></div>
+        <div style="position:relative"><canvas id="map3d"></canvas><div class="maptip" id="mtip"></div></div></div>
+      <div class="panel"><h3>⚡ Live Activity <span class="sub">${D.feed.length} events</span></h3>
+        <div class="feed">${D.feed.length ? D.feed.map((e, i) => { const id = e.t + e.type + e.store + e.name; const isNew = live && !S.seen[id]; S.seen[id] = 1;
+          return `<div class="fe ${isNew ? 'new' : ''}" style="animation-delay:${i * 0.05}s"><div class="ic ${e.type === 'IN' ? 'in' : 'out'}">${e.type}</div>
+            <div class="grow" style="min-width:0"><b>${CL ? (e.type === 'IN' ? 'Store visit started' : 'Store visit completed') : esc(e.name)}</b><span>${esc(e.account)} • ${esc(e.store)}${e.type === 'OUT' && e.dur ? ' • ' + e.dur + ' min' : ''}</span></div>
+            <div class="t">${hm(e.t)}</div></div>`; }).join('') : '<div class="empty">No activity yet</div>'}</div></div>
+    </div>
+
+    <div class="panel"><h3>🧴 Availability by SKU <span class="sub">Starts at 100% • drops each time a store reports OOS • bar scale 80–100%</span></h3>
+        ${D.bySku.length ? `<div class="avgline">Average availability <b style="color:${availColor(avgAvail)}">${fmtPct(avgAvail)}%</b> <span class="m">across ${k.storesTotal} stores • ${D.bySku.reduce((t, x) => t + x.oosStores, 0)} OOS found</span></div>` : ''}
+        ${cols3d(D.bySku.map(s => { const a = skuAvail(s); return { l:s.short || s.name, title:s.name + ' • OOS at ' + s.oosStores + ' of ' + k.storesTotal + ' stores', n:Math.max(3, (a - 80) * 5), v:fmtPct(a) + '%', c:availColor(a) }; }), 100)}
+        ${D.bySku.some(s => s.priceBad) ? `<div class="m" style="margin-top:8px;color:#ffb547">Price mismatch: ${D.bySku.filter(s => s.priceBad).map(s => esc(s.short || s.name) + ' (' + s.priceBad + ')').join(', ')}</div>` : ''}</div>
+
+    <div class="g2">
+      <div class="panel"><h3>🏬 Performance by Account</h3>
+        ${D.byAccount.length ? `<div class="accs">${D.byAccount.map(a => `<div class="accc tilt" style="border-color:${accColor(a.account)}55">
+          <div class="row">${ac(a.account)}<span class="m grow" style="text-align:right">${a.visits} visits</span></div>
+          <div class="rings">
+            <div>${ring(pct(a.planoOk, a.planoTotal), C.ok, 'Planogram')}</div>
+            <div>${ring(pct(a.posmOk, a.posmTotal), C.g, 'POSM')}</div>
+            <div>${ring(pct(a.checks - a.oos, a.checks), C.c, 'In Stock')}</div></div></div>`).join('')}</div>` : '<div class="empty">No data yet</div>'}</div>
+      <div class="panel"><h3>🪧 POSM by Item</h3>
+        <div class="legend" style="margin-bottom:10px"><span><i style="background:${C.ok}"></i>Available</span><span><i style="background:${C.bad}"></i>Missing</span><span><i style="background:${C.am}"></i>Damaged</span></div>
+        ${D.posmByItem.length ? hbars(D.posmByItem.map(s => { const t = s.have + s.missing + s.damaged;
+          return { n:s.name, max:t, lab:pct(s.have, t) + '%', parts:[{ v:s.have, c:C.ok }, { v:s.missing, c:C.bad }, { v:s.damaged, c:C.am }] }; })) : '<div class="empty">No data yet</div>'}</div>
+    </div>
+
+    <div class="panel"><h3>🕒 Store Visits <span class="sub">${D.visits.length} records • tap a store for details</span></h3><div class="tblw"><table class="dt"><thead><tr>
+      ${CL ? '<th>DATE</th><th>STORE</th><th>IN</th><th>OUT</th><th>TIME IN STORE</th><th>PRODUCT</th><th>PLANOGRAM</th><th>POSM</th><th>STATUS</th>'
+           : '<th>DATE</th><th>STAFF</th><th>STORE</th><th>IN</th><th>IN PHOTO</th><th>OUT</th><th>OUT PHOTO</th><th>MIN</th><th>PRODUCT</th><th>PLANOGRAM</th><th>POSM</th><th>STATUS</th>'}</tr></thead><tbody>
+      ${D.visits.length ? D.visits.map(v => CL
+        ? `<tr><td>${esc(v.date)}</td><td>${ac(v.account)}<div>${sl(v.key, v.store)}</div></td><td>${hm(v.checkIn)}</td><td>${hm(v.checkOut) || '-'}</td>
+           <td>${v.duration ? v.duration + ' min' : '-'}</td><td>${prodCell(v)}</td><td>${planoCell(v)}</td><td>${posmCell(v)}</td>
+           <td>${v.status === 'IN' ? '<span class="tag am">IN PROGRESS</span>' : '<span class="tag ok">DONE</span>'}</td></tr>`
+        : `<tr><td>${esc(v.date)}</td><td>${esc(v.name)}<div class="m">${esc(v.user)}</div></td>
+        <td>${ac(v.account)}<div>${sl(v.key, v.store)}</div></td>
+        <td>${hm(v.checkIn)}<div class="m">${fmtDist(+v.inDist || 0)}</div>${v.rIn === 'Out of range' ? '<span class="tag bad">Out of range</span>' : ''}</td><td>${tn(v.inPhoto)}</td>
+        <td>${hm(v.checkOut) || '-'}${v.checkOut ? `<div class="m">${fmtDist(+v.outDist || 0)}</div>` : ''}${v.rOut === 'Out of range' ? '<span class="tag bad">Out of range</span>' : ''}</td><td>${tn(v.outPhoto)}</td>
+        <td>${v.duration || '-'}</td><td>${prodCell(v)}</td><td>${planoCell(v)}</td><td>${posmCell(v)}</td>
+        <td>${v.status === 'DONE' ? '<span class="tag ok">DONE</span>' : v.status === 'IN' ? '<span class="tag am">IN</span>' : '<span class="tag bad">No check-out</span>'}</td></tr>`).join('')
+        : `<tr><td colspan="12" class="empty">No visits in this period</td></tr>`}</tbody></table></div></div>
+
+    <div class="panel"><h3>⏳ Near Expiry <span class="sub">${k.expItems || 0} lots • ${k.expNearQty || 0} pcs near expiry • ${k.expExpiredQty || 0} pcs expired</span></h3><div class="tblw"><table class="dt"><thead><tr>
+      <th>DAYS LEFT</th><th>PRODUCT</th><th>EXP DATE</th><th>QTY</th><th>STORE</th>${CL ? '' : '<th>STAFF</th>'}<th>REPORTED</th><th>PHOTO</th></tr></thead><tbody>
+      ${(D.expiry || []).length ? D.expiry.map(e => `<tr><td><span class="tag ${e.status === 'Expired' ? 'bad' : e.status === 'Near Expiry' ? 'am' : 'n'}">${e.daysLeft < 0 ? 'Expired ' + (-e.daysLeft) + 'd' : e.daysLeft + ' days'}</span><div class="m">alert ≤ ${e.alert}d</div></td>
+        <td>${esc(e.product)}</td><td><b style="color:#fff">${esc(e.exp)}</b></td><td>${e.qty}</td><td>${ac(e.account)}<div>${sl(e.account + '|' + e.code, e.store)}</div></td>${CL ? '' : `<td>${esc(e.name)}</td>`}
+        <td>${esc(e.date)}<div class="m">${esc(e.time)}</div></td><td>${tn(e.photo)}</td></tr>`).join('')
+        : '<tr><td colspan="8" class="empty">No near-expiry products reported 🎉</td></tr>'}</tbody></table></div></div>
+
+    <div class="panel"><h3>🚨 Issues <span class="sub">${D.issues.length} items • tap a type to see details</span></h3>
+      ${D.issues.length ? issueGroups(D.issues, tn, ac, CL) : '<div class="empty">No issues found 🎉</div>'}</div>
+
+    <div class="panel"><h3>📸 Photo Gallery <span class="sub">${(D.gallery || []).length} store visits with photos • tap a photo to enlarge</span></h3><div id="galbox">${galleryHTML(D.gallery || [])}</div></div>`;
+
+
+  body.querySelectorAll('.kp .cu').forEach((el, i) => { el.dataset.from = prev[i] || 0; });
+  S.prevK = Array.from(body.querySelectorAll('.kp .cu')).map(el => +el.dataset.to);
+  if (live) body.querySelectorAll('.k3,.c3,.hb i,.fe:not(.new)').forEach(el => el.style.animation = 'none');
+  countUp(body); tilt(body);
+  map3d(D.map);
+}
+
+const acTag = a => `<span class="tag" style="background:${accColor(a)}22;color:${accColor(a)}">${esc(a)}</span>`;
+
+
+function galleryHTML(G) {
+  const types = ['All', 'Shelf', 'Planogram', 'POSM', 'Expiry'], t = S.galT || 'All';
+  const items = G.map(g => Object.assign({}, g, { ph: t === 'All' ? g.photos : g.photos.filter(p => p.t === t) })).filter(g => g.ph.length);
+  return `<div class="gchips">${types.map(x => `<button class="${x === t ? 'on' : ''}" onclick="S.galT='${x}';$('#galbox').innerHTML=galleryHTML(S.dash.gallery||[])">${x}</button>`).join('')}</div>
+    <div class="gal">${items.length ? items.map(g => `<div class="gcard">
+      <div class="gimgs n${Math.min(4, g.ph.length)}">${g.ph.slice(0, 4).map((p, i) => `<div class="gi"><img src="${esc(p.u)}" loading="lazy" onclick="lightbox(this.src)"><span>${p.t}</span>${i === 3 && g.ph.length > 4 ? `<b>+${g.ph.length - 4}</b>` : ''}</div>`).join('')}</div>
+      <div class="gmeta" onclick="openStore('${esc(g.key)}')">${acTag(g.account)}<div class="gname">${esc(g.store)}</div><div class="m">${esc(g.date)} • ${hm(g.t)}</div><div class="glink">Store details ›</div></div>
+    </div>`).join('') : '<div class="empty">No photos in this period</div>'}</div>`;
+}
+
+
+async function openStore(key) {
+  if (!key) return;
+  let m = $('#smodal');
+  if (!m) { document.body.insertAdjacentHTML('beforeend', '<div id="smodal" onclick="if(event.target===this)closeStore()"><div class="sbox" id="sbox"></div></div>'); m = $('#smodal'); }
+  m.classList.add('on'); document.body.style.overflow = 'hidden';
+  $('#sbox').innerHTML = `<div class="shd"><div class="grow"><div class="skel" style="height:26px;width:60%"></div></div><button class="sclose" onclick="closeStore()">✕</button></div><div class="skel" style="height:300px;margin-top:14px"></div>`;
+  try { const d = await call('getStoreDetail', S.token, key, S.df); S.sd = d; drawStore(d); }
+  catch (e) { $('#sbox').innerHTML = `<div class="shd"><div class="grow">${esc(e.message)}</div><button class="sclose" onclick="closeStore()">✕</button></div>`; }
+}
+function closeStore() { const m = $('#smodal'); if (m) m.classList.remove('on'); document.body.style.overflow = ''; }
+function drawStore(d) {
+  const s = d.store, CL = d.view === 'client';
+  const tn = u => u ? `<img class="tn" src="${esc(u)}" onclick="lightbox('${esc(u)}')" loading="lazy">` : '';
+  const pChecked = d.products.filter(p => p.status);
+  const posmOk = d.posm.filter(p => p.status === 'Available').length;
+  const chip = (label, val, cls) => `<div class="schip ${cls || ''}"><span>${label}</span><b>${val}</b></div>`;
+  $('#sbox').innerHTML = `
+    <div class="shd"><div class="grow">${acTag(s.account)} <span class="m">${esc(s.code)} • ${esc(s.route)} • ${esc(s.district)}, ${esc(s.province)}</span>
+      <h2>${esc(s.name)}</h2><div class="m">${esc(s.nameTh || '')} • ${esc(d.from)}${d.to !== d.from ? ' → ' + esc(d.to) : ''}</div></div>
+      <button class="sclose" onclick="closeStore()">✕</button></div>
+    <div class="schips">
+      ${chip('Visits', d.visits.length)}
+      ${chip('Availability', d.availability == null ? '–' : d.availability + '%', d.availability == null ? '' : d.availability >= 100 ? 'ok' : 'bad')}
+      ${chip('Planogram', d.plano ? d.plano.result : '–', d.plano ? (d.plano.result === 'Match' ? 'ok' : 'bad') : '')}
+      ${chip('POSM', d.posm.length ? posmOk + '/' + d.posm.length : '–', d.posm.length ? (posmOk === d.posm.length ? 'ok' : 'am') : '')}
+      ${chip('Near expiry', d.expiry.length || 0, d.expiry.length ? 'am' : 'ok')}
+    </div>
+    <div class="sgrid">
+      <div class="ssec"><h4>🧴 Products ${pChecked.length ? `<span class="m">latest check ${esc(hm(pChecked[0].t))}</span>` : ''}</h4>
+        ${d.products.map(p => `<div class="sprow">${p.img ? `<img src="${esc(p.img)}" class="spi" loading="lazy">` : '<div class="spi"></div>'}<div class="grow">${esc(p.name)}</div>
+          ${!p.status ? '<span class="tag n">Not checked</span>' : p.status === 'OOS' ? '<span class="tag bad">OOS</span>' : `<span class="tag ok">In stock • ${esc(p.stock)}</span>`}
+          ${p.priceMatch === 'Not Match' ? `<span class="tag am">฿${esc(p.actualPrice)} vs ฿${esc(p.edlp)}</span>` : ''}</div>`).join('')}</div>
+      <div class="ssec"><h4>🗂️ Planogram</h4>
+        ${d.plano ? `<div style="margin-bottom:8px">${d.plano.result === 'Match' ? '<span class="tag ok">✓ Match</span>' : '<span class="tag bad">✕ Not Match</span>'} ${d.plano.note ? `<span class="m">${esc(d.plano.note)}</span>` : ''}</div>
+          <div class="sphotos">${d.plano.photos.map(u => tn(u)).join('')}</div>` : '<div class="m">Not checked</div>'}
+        <h4 style="margin-top:16px">🪧 POSM</h4>
+        ${d.posm.length ? d.posm.map(p => `<div class="sprow"><div class="grow">${esc(p.name)}${p.note ? `<div class="m">${esc(p.note)}</div>` : ''}</div>
+          <span class="tag ${p.status === 'Available' ? 'ok' : p.status === 'Damaged' ? 'am' : 'bad'}">${esc(p.status)}</span>${tn(p.photo)}</div>`).join('') : '<div class="m">Not checked</div>'}
+        <h4 style="margin-top:16px">⏳ Near Expiry</h4>
+        ${d.expiry.length ? d.expiry.map(e => `<div class="sprow"><div class="grow">${esc(e.product)}<div class="m">EXP ${esc(e.exp)} • ${e.qty} pcs</div></div>
+          <span class="tag ${e.status === 'Expired' ? 'bad' : 'am'}">${e.daysLeft < 0 ? 'Expired' : e.daysLeft + ' days'}</span>${tn(e.photo)}</div>`).join('') : '<div class="m">None reported</div>'}
+      </div>
+    </div>
+    <div class="ssec"><h4>📸 Photos <span class="m">${d.photos.length}</span></h4>
+      ${d.photos.length ? `<div class="sgal">${d.photos.map(p => `<div class="gi"><img src="${esc(p.u)}" loading="lazy" onclick="lightbox(this.src)"><span>${p.t}</span></div>`).join('')}</div>` : '<div class="m">No photos</div>'}</div>
+    <div class="ssec"><h4>🕒 Visits</h4>
+      ${d.visits.length ? `<div class="tblw"><table class="dt"><thead><tr><th>DATE</th>${CL ? '' : '<th>STAFF</th>'}<th>IN</th><th>OUT</th><th>TIME</th>${CL ? '' : '<th>SELFIE</th>'}<th>STATUS</th></tr></thead><tbody>
+        ${d.visits.map(v => `<tr><td>${esc(v.date)}</td>${CL ? '' : `<td>${esc(v.name)}</td>`}<td>${hm(v.checkIn)}${!CL && v.rIn === 'Out of range' ? ' <span class="tag bad">Out of range</span>' : ''}</td>
+          <td>${hm(v.checkOut) || '-'}</td><td>${v.duration ? v.duration + ' min' : '-'}</td>${CL ? '' : `<td>${tn(v.inPhoto)} ${tn(v.outPhoto)}</td>`}
+          <td>${v.status === 'IN' ? '<span class="tag am">IN PROGRESS</span>' : '<span class="tag ok">DONE</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="m">No visits in this period</div>'}</div>`;
+}
+
+
+function loadScript(src) {
+  return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Cannot load export library')); document.head.appendChild(s); });
+}
+async function exportExcel() {
+  const D = S.dash; if (!D) return;
+  const CL = D.view === 'client', k = D.kpi, f = D.filters;
+  busy(true, 'Preparing Excel...');
+  try {
+    await loadScript('https:\/\/cdnjs.cloudflare.com\/ajax\/libs\/xlsx\/0.18.5\/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new();
+    const add = (name, rows) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = (rows[0] || []).map((_, i) => ({ wch: Math.min(60, Math.max(10, ...rows.map(r => String(r[i] == null ? '' : r[i]).length + 2))) })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add('Summary', [
+      ['MAKE SENSE – Retail Execution Report'], [],
+      ['Period', f.from + ' to ' + f.to], ['Route', f.route || 'All'], ['Account', f.account || 'All'], [],
+      ['Store coverage', k.storesVisited + ' / ' + k.storesTotal + ' stores', pct(k.storesVisited, k.storesTotal) + '%'],
+      ['Store visits', k.visits], ['Average availability', fmtPct(S.avgAvail || 100) + '%'],
+      ['Planogram match', k.planoOk + ' / ' + k.planoTotal, pct(k.planoOk, k.planoTotal) + '%'],
+      ['POSM complete', k.posmOk + ' / ' + k.posmTotal, pct(k.posmOk, k.posmTotal) + '%'],
+      ['EDLP price mismatch', k.priceBad], ['Near expiry (pcs)', k.expNearQty || 0], ['Expired (pcs)', k.expExpiredQty || 0],
+      [], ['Generated', new Date().toLocaleString('en-GB', { timeZone:'Asia/Bangkok' })]
+    ]);
+    add('Availability by SKU', [['No', 'SKU', 'Availability %', 'Stores OOS', 'Stores in scope', 'Price mismatch']].concat(
+      D.bySku.map(s => [s.no, s.name, +fmtPct(k.storesTotal ? 100 * (1 - s.oosStores / k.storesTotal) : 100), s.oosStores, k.storesTotal, s.priceBad])));
+    add('Store Visits', [['Date', 'Account', 'Store'].concat(CL ? [] : ['Staff']).concat(['Check-in', 'Check-out', 'Minutes', 'In stock', 'SKUs checked', 'OOS', 'Price mismatch', 'Planogram', 'POSM available', 'POSM items', 'Near expiry lots', 'Status'])].concat(
+      D.visits.map(v => { const p = v.prodSum || {}, q = v.posmSum || {};
+        return [v.date, v.account, v.store].concat(CL ? [] : [v.name]).concat([hm(v.checkIn), hm(v.checkOut), v.duration || '', p.inStock || 0, p.total || 0, p.oos || 0, p.priceBad || 0, v.planoRes || 'Not checked', q.ok || 0, q.total || 0, v.exp || 0, v.status === 'IN' ? 'In progress' : 'Done']); })));
+    add('Issues', [['Type', 'Date', 'Time', 'Account', 'Store'].concat(CL ? [] : ['Staff']).concat(['Detail', 'Photo'])].concat(
+      D.issues.map(i => [i.type, i.date, i.time, i.account, i.store].concat(CL ? [] : [i.name]).concat([i.detail, i.photo || '']))));
+    add('Near Expiry', [['Product', 'EXP date', 'Qty', 'Days left', 'Status', 'Account', 'Store'].concat(CL ? [] : ['Staff']).concat(['Reported', 'Photo'])].concat(
+      (D.expiry || []).map(e => [e.product, e.exp, e.qty, e.daysLeft, e.status, e.account, e.store].concat(CL ? [] : [e.name]).concat([e.date + ' ' + e.time, e.photo || '']))));
+    add('Photos', [['Date', 'Time', 'Account', 'Store', 'Type', 'Photo URL']].concat(
+      [].concat(...(D.gallery || []).map(g => g.photos.map(p => [g.date, hm(g.t), g.account, g.store, p.t, p.u])))));
+    XLSX.writeFile(wb, 'MAKE_SENSE_Report_' + f.from + (f.to !== f.from ? '_to_' + f.to : '') + '.xlsx');
+    toast('Excel downloaded', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+  finally { busy(false); }
+}
+function exportPDF() {
+  document.querySelectorAll('.ig').forEach(el => el.classList.add('open'));
+  setTimeout(() => window.print(), 300);
+}
+
+function availColor(a) { return a >= 98 ? '#2ee59d' : a >= 95 ? '#ffb547' : '#ff5d6c'; }
+function fmtPct(a) { return a >= 99.95 ? '100' : (Math.floor(a * 10) / 10).toFixed(1); }
+const ISSUE_ORDER = ['Expired', 'Near Expiry', 'OOS', 'Price Mismatch', 'Planogram Not Match', 'POSM Missing', 'POSM Damaged', 'Out of range'];
+const ISSUE_ICON = { 'Expired':'⛔', 'Near Expiry':'⏳', 'OOS':'🧴', 'Price Mismatch':'💲', 'Planogram Not Match':'🗂️', 'POSM Missing':'🪧', 'POSM Damaged':'🪧', 'Out of range':'📍' };
+S.openIss = S.openIss || {};
+function issueGroups(list, tn, ac, CL) {
+  const g = {};
+  list.forEach(i => (g[i.type] = g[i.type] || []).push(i));
+  ['Expired', 'Near Expiry'].forEach(t => g[t] && g[t].sort((a, b) => a.sortKey - b.sortKey));
+  const types = Object.keys(g).sort((a, b) => ((ISSUE_ORDER.indexOf(a) + 1) || 99) - ((ISSUE_ORDER.indexOf(b) + 1) || 99));
+  return `<div class="igs">${types.map(t => { const rows = g[t], open = !!S.openIss[t], bad = /OOS|Not Match|Missing|Out of range|Expired/.test(t);
+    const stores = new Set(rows.map(r => r.account + r.store)).size;
+    return `<div class="ig ${open ? 'open' : ''}">
+      <button class="igh" onclick="S.openIss['${esc(t)}']=!S.openIss['${esc(t)}'];this.parentNode.classList.toggle('open')">
+        <span class="igi">${ISSUE_ICON[t] || '⚠️'}</span><span class="tag ${bad ? 'bad' : 'am'}" style="font-size:13px">${esc(t)}</span>
+        <span class="igc">${rows.length}</span><span class="m">${stores} store${stores > 1 ? 's' : ''}</span><span class="igx">▾</span></button>
+      <div class="igb"><div class="tblw"><table class="dt"><thead><tr><th>DATE</th>${CL ? '' : '<th>STAFF</th>'}<th>STORE</th><th>DETAIL</th><th>PHOTO</th></tr></thead><tbody>
+        ${rows.map(i => `<tr><td>${esc(i.date)}<div class="m">${esc(i.time)}</div></td>${CL ? '' : `<td>${esc(i.name)}</td>`}<td>${ac(i.account)}<div><a class="sl" onclick="openStore('${esc(i.account + '|' + i.code)}')">${esc(i.store)}</a></div></td><td>${esc(i.detail)}</td><td>${tn(i.photo)}</td></tr>`).join('')}
+      </tbody></table></div></div></div>`; }).join('')}</div>`;
+}
+
+function prodCell(v) {
+  const p = v.prodSum || {}; if (!p.total) return (v.exp ? `<div style="margin-bottom:4px"><span class="tag am">⏳ ${v.expQty || v.exp} near expiry</span></div>` : '') + '<span class="tag n">Not checked</span>';
+  const ex = v.exp ? `<div style="margin-bottom:4px"><span class="tag am">⏳ ${v.expQty || v.exp} near expiry</span></div>` : '';
+  return ex + `<span class="tag ${p.oos ? 'am' : 'ok'}">${p.inStock}/${p.total} in stock</span>${p.oos ? `<div style="margin-top:4px"><span class="tag bad">${p.oos} OOS</span></div>` : ''}${p.priceBad ? `<div style="margin-top:4px"><span class="tag am">${p.priceBad} price mismatch</span></div>` : ''}`;
+}
+function planoCell(v) {
+  if (!v.planoRes) return '<span class="tag n">Not checked</span>';
+  return v.planoRes === 'Match' ? '<span class="tag ok">✓ Match</span>' : '<span class="tag bad">✕ Not Match</span>';
+}
+function posmCell(v) {
+  const p = v.posmSum || {}; if (!p.total) return '<span class="tag n">Not checked</span>';
+  return `<span class="tag ${p.ok === p.total ? 'ok' : 'am'}">${p.ok}/${p.total} available</span>${p.missing ? `<div style="margin-top:4px"><span class="tag bad">${p.missing} missing</span></div>` : ''}${p.damaged ? `<div style="margin-top:4px"><span class="tag am">${p.damaged} damaged</span></div>` : ''}`;
+}
+
+function map3d(pts) {
+  if (S.raf) cancelAnimationFrame(S.raf); S.raf = null;
+  const cv = $('#map3d'); if (!cv) return;
+  pts = pts.filter(p => p.lat && p.lng);
+  const ctx = cv.getContext('2d'), tip = $('#mtip');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let W = 0, H = 0;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size();
+  if (!pts.length) { ctx.fillStyle = '#8d97ab'; ctx.font = '14px Sarabun'; ctx.fillText('No store coordinates', 20, 30); return; }
+  const cLat = pts.reduce((s, p) => s + p.lat, 0) / pts.length, cLng = pts.reduce((s, p) => s + p.lng, 0) / pts.length;
+  const k = Math.cos(cLat * Math.PI / 180);
+
+  const ds = pts.map(p => Math.max(Math.abs((p.lng - cLng) * k), Math.abs(p.lat - cLat))).sort((a, b) => a - b);
+  const ext = Math.max(0.002, ds[Math.floor(ds.length * 0.9)] || ds[ds.length - 1]);
+  const clamp = v => Math.max(-1.25, Math.min(1.25, v));
+  const maxV = Math.max(1, ...pts.map(p => p.visits));
+  const P = pts.map(p => ({ p, x: clamp((p.lng - cLng) * k / ext), z: clamp(-(p.lat - cLat) / ext), h: p.visits ? 0.12 + 0.55 * p.visits / maxV : 0,
+                            col: p.visited ? accColor(p.account) : '#3b475e' }));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let yaw = 0.6, pitch = 0.95, drag = null, last = 0, hover = null, t0 = performance.now(), zoom = 1;
+  const proj = (x, y, z) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const rx = x * cy - z * sy, rz = x * sy + z * cy;
+    const ry = y * cp - rz * sp, rz2 = y * sp + rz * cp;
+    const s = 2.6 / (3.2 + rz2) * Math.min(W * 0.62, H) * 0.62 * zoom;
+    return [W / 2 + rx * s, H * 0.56 - ry * s, rz2];
+  };
+  const draw = now => {
+    const t = (now - t0) / 1000;
+    if (!drag && !reduce && !hover) yaw += 0.0025;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.lineWidth = 1;
+    for (let i = -6; i <= 6; i++) {
+      const a = i / 5;
+      const al = 0.07 + (i === 0 ? 0.06 : 0);
+      ctx.strokeStyle = `rgba(53,208,255,${al})`;
+      let [x1, y1] = proj(a * 1.2, 0, -1.2), [x2, y2] = proj(a * 1.2, 0, 1.2);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      [x1, y1] = proj(-1.2, 0, a * 1.2); [x2, y2] = proj(1.2, 0, a * 1.2);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+
+    const [nx, ny] = proj(0, 0, -1.32); ctx.fillStyle = 'rgba(232,196,104,.9)'; ctx.font = '700 12px Prompt,sans-serif'; ctx.fillText('N', nx - 4, ny);
+
+    const L = P.map(o => { const b = proj(o.x, 0, o.z); return { o, b, top: proj(o.x, o.h, o.z) }; }).sort((a, b) => b.b[2] - a.b[2]);
+    L.forEach(({ o, b, top }) => {
+      const [bx, by] = b;
+      if (o.h) {
+        const g = ctx.createLinearGradient(bx, by, top[0], top[1]);
+        g.addColorStop(0, o.col + '22'); g.addColorStop(1, o.col);
+        ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(top[0], top[1]); ctx.stroke();
+        ctx.shadowColor = o.col; ctx.shadowBlur = 14; ctx.fillStyle = o.col;
+        ctx.beginPath(); ctx.arc(top[0], top[1], 4.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      ctx.fillStyle = o.h ? o.col + '99' : '#3b475e';
+      ctx.beginPath(); ctx.ellipse(bx, by, 3.2, 1.8, 0, 0, 7); ctx.fill();
+      if (o.p.inNow) {
+        const r = 6 + ((t * 18) % 18), a = 1 - ((t * 18) % 18) / 18;
+        ctx.strokeStyle = `rgba(46,229,157,${a})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.55, 0, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#2ee59d'; ctx.beginPath(); ctx.arc(bx, by, 3.5, 0, 7); ctx.fill();
+      }
+      if (hover === o) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o.h ? top[0] : bx, o.h ? top[1] : by, 8, 0, 7); ctx.stroke(); }
+      o.sx = o.h ? top[0] : bx; o.sy = o.h ? top[1] : by;
+    });
+    S.raf = (S.view === 'dash' && document.contains(cv)) ? requestAnimationFrame(draw) : null;
+  };
+  S.raf = requestAnimationFrame(draw);
+  const pick = (mx, my) => { let best = null, bd = 196; P.forEach(o => { if (o.sx == null) return; const d = (o.sx - mx) ** 2 + (o.sy - my) ** 2; if (d < bd) { bd = d; best = o; } }); return best; };
+  const showTip = (o, mx, my) => {
+    hover = o;
+    if (!o) { tip.style.display = 'none'; return; }
+    const p = o.p;
+    tip.innerHTML = `<b>${esc(p.name)}</b><br><span style="color:${accColor(p.account)}">${esc(p.account)}</span> • ${esc(p.code)} • ${esc(p.route)}<br>
+      ${p.visited ? `Visits: ${p.visits} • last ${esc(hm(p.last))}<br>${esc(p.by)}` : 'Not visited'}${p.inNow ? `<br><span style="color:#2ee59d">● ${esc(p.inNow)} in store</span>` : ''}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(mx + 14, W - 250) + 'px'; tip.style.top = Math.max(0, my - 10) + 'px';
+  };
+  cv.onpointerdown = e => { drag = { x:e.clientX, y:e.clientY, yaw, pitch }; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => {
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (drag) { yaw = drag.yaw + (e.clientX - drag.x) * 0.008; pitch = Math.max(0.35, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.005)); tip.style.display = 'none'; }
+    else showTip(pick(mx, my), mx, my);
+  };
+  cv.onpointerup = e => {
+    const moved = drag && (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6); drag = null;
+    if (!moved) { const r = cv.getBoundingClientRect(), o = pick(e.clientX - r.left, e.clientY - r.top); if (o) { showTip(null); openStore(o.p.account + '|' + o.p.code); } }
+  };
+  cv.onpointerleave = () => { if (!drag) showTip(null); };
+  cv.onwheel = e => { e.preventDefault(); zoom = Math.max(0.6, Math.min(2.5, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); };
+  if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
+}
+</script>
+</body>
+</html>
