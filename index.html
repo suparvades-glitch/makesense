@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light only">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 html{color-scheme:light only}
 :root{
@@ -583,7 +583,11 @@ async function api(fn, args) {
 function call(fn, ...args) {
   return api(fn, args).catch(err => {
     const m = err.message;
-    if (m.indexOf('SESSION_EXPIRED') >= 0) { toast('Session expired. Please sign in again', 'err'); doLogout(true); }
+    if (m.indexOf('SESSION_EXPIRED') >= 0) {
+      const k = String(S.token || '').indexOf('K:') === 0;
+      doLogout(true);
+      throw new Error(k ? 'Invalid dashboard link' : 'Session expired. Please sign in again');
+    }
     throw new Error(m);
   });
 }
@@ -734,10 +738,10 @@ window.addEventListener('load', async () => {
     document.body.insertAdjacentHTML('afterbegin', `<div class="linebar"><div>You are in the LINE browser. For camera, GPS and sign-in to work best:</div><a class="btn gold" href="${esc(CFG.ext)}" target="_top">Open in browser</a></div>`);
   }
   if (QP.get('key') && DASH) {
-    busy(true, 'Loading...');
-    try { const c = await api('config', [Object.fromEntries(QP.entries())]); if (c && c.auto) { busy(false); return afterLogin(c.auto); } }
-    catch (e) { toast(e.message, 'err'); }
-    busy(false);
+    const ag = CFG.view === 'agency';
+    return afterLogin({ token:'K:' + QP.get('key'), serverTime:Date.now(), user: ag
+      ? { id:'AGENCY', name:'Agency', type:'Admin', route:'', isSup:false, isExec:true, view:'agency' }
+      : { id:'CLIENT', name:'Client', type:'Client', route:'', isSup:false, isExec:true, view:'client' } });
   }
   const t = LS.get(KT + 'token');
   if (!t) return renderLogin();
@@ -813,6 +817,7 @@ async function afterLogin(r) {
   S.token = r.token; S.user = r.user;
   LS.set(KT + 'token', r.token);
   if (r.user.isExec) return startWith({ user:r.user, serverTime:r.serverTime });
+  if (r.boot) return startWith(r.boot);
   busy(true, 'Loading data...');
   try { const d = await call('getBootData', S.token); busy(false); startWith(d); }
   catch (e) { busy(false); toast(e.message, 'err'); }
@@ -1029,21 +1034,62 @@ async function chkSubmit() {
   const s = S.store, p = S.pos, c = S.chk;
   c.note = '';
   if (!c.ok) { const r = await outsideBox(); if (!r) return; c.note = r.note; }
-  busy(true, c.mode === 'in' ? 'Checking in...' : 'Checking out...');
-  try {
-    if (c.mode === 'in') {
-      const r = await call('checkIn', S.token, { key:s.key, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note });
-      S.boot.visits.push({ visitId:r.visitId, key:s.key, account:s.account, code:s.code, store:s.name || s.nameTh, route:s.route,
-        checkIn:r.checkIn, checkOut:'', inDist:r.dist, inPhoto:r.photo, status:'IN', rIn:r.rIn, product:false, plano:false, posm:false });
-      toast(r.rIn === 'Out of range' ? 'Checked in (out of range) ' + hm(r.checkIn) : 'Checked in ' + hm(r.checkIn), r.rIn === 'Out of range' ? '' : 'ok');
-    } else {
-      const v = curVisit();
-      const r = await call('checkOut', S.token, { visitId:v.visitId, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note });
-      Object.assign(v, { checkOut:r.checkOut, duration:r.duration, outPhoto:r.photo, status:'DONE', rOut:r.rOut });
-      toast('Checked out • ' + r.duration + ' min in store', 'ok');
+  const now = nowSrv();
+  const ts = new Date(now.getTime() + 7 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+  const dist = Math.round(c.d != null ? c.d : hav(p.lat, p.lng, s.lat, s.lng));
+  const rng = c.ok ? 'In range' : 'Out of range';
+  if (c.mode === 'in') {
+    const open = (S.boot.visits || []).find(x => x.status === 'IN' && !x.checkOut);
+    if (open) return toast('Please check out of ' + open.store + ' first', 'err');
+    const visitId = 'V' + ts.replace(/\D/g, '').slice(0, 14) + '-' + S.user.id;
+    const v = { visitId:visitId, key:s.key, account:s.account, code:s.code, store:s.name || s.nameTh, route:s.route,
+      checkIn:ts, checkOut:'', inDist:dist, inPhoto:c.photo, status:'IN', rIn:rng, product:false, plano:false, posm:false };
+    S.boot.visits.push(v);
+    sendVisit(v, 'in', { visitId:visitId, key:s.key, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note }, 'Check-in');
+    toast(rng === 'Out of range' ? 'Checked in (out of range) ' + ts.slice(11, 16) : 'Checked in ' + ts.slice(11, 16), rng === 'Out of range' ? '' : 'ok');
+  } else {
+    const v = curVisit();
+    const t0 = new Date(String(v.checkIn).replace(' ', 'T') + '+07:00');
+    const dur = isNaN(t0) ? '' : Math.max(0, Math.round((now - t0) / 60000));
+    v.prevOut = { checkOut:v.checkOut, duration:v.duration, outPhoto:v.outPhoto, status:v.status, rOut:v.rOut };
+    Object.assign(v, { checkOut:ts, duration:dur, outPhoto:c.photo, status:'DONE', rOut:rng });
+    sendVisit(v, 'out', { visitId:v.visitId, lat:p.lat, lng:p.lng, acc:p.acc, photo:c.photo, note:c.note }, 'Check-out');
+    toast('Checked out • ' + dur + ' min in store', 'ok');
+  }
+  saveBoot(); vib(30); go('store', s.key);
+}
+function waitCheckIn(visitId) {
+  const w = S.ciP && S.ciP[visitId];
+  return w ? w.catch(() => {}) : Promise.resolve();
+}
+function sendVisit(v, task, payload, label) {
+  const id = v.visitId + '|' + task;
+  S.pending = S.pending || {}; S.ciP = S.ciP || {};
+  S.pending[id] = { v:v, task:task, payload:payload, label:label, state:'saving', visit:true };
+  saveChip();
+  const pr = (task === 'out' ? waitCheckIn(v.visitId) : Promise.resolve()).then(() => call(task === 'in' ? 'checkIn' : 'checkOut', S.token, payload));
+  if (task === 'in') S.ciP[v.visitId] = pr;
+  pr.then(r => {
+    delete S.pending[id];
+    if (task === 'in') Object.assign(v, { inPhoto:r.photo, checkIn:r.checkIn, rIn:r.rIn, inDist:r.dist });
+    else { Object.assign(v, { checkOut:r.checkOut, duration:r.duration, outPhoto:r.photo, rOut:r.rOut }); delete v.prevOut; }
+    saveChip(); saveBoot(); toast(label + ' saved ✓', 'ok');
+    if (S.view === 'store') renderStore(); else if (S.view === 'home') renderHome();
+  }).catch(e => {
+    const p = S.pending[id]; if (!p) return;
+    const net = /internet|busy|network|failed to fetch|timeout/i.test(e.message);
+    if (!net) {
+      delete S.pending[id];
+      if (task === 'in') S.boot.visits = S.boot.visits.filter(x => x !== v);
+      else if (v.prevOut) { Object.assign(v, v.prevOut); delete v.prevOut; }
+      saveChip(); saveBoot();
+      toast(label + ' failed – ' + e.message, 'err');
+      if (S.view === 'store') renderStore(); else if (S.view === 'home') renderHome();
+      return;
     }
-    saveBoot(); vib(30); busy(false); go('store', s.key);
-  } catch (e) { busy(false); toast(e.message, 'err'); }
+    p.state = 'failed'; p.err = 'No internet'; saveChip();
+    toast(label + ' not saved – No internet. Tap Retry.', 'err');
+  });
 }
 
 
@@ -1314,7 +1360,7 @@ function bgSave(v, task, fn, payload, label, val) {
   go('store');
   toast('Saving ' + label + '...', '');
   saveChip();
-  call(fn, S.token, payload).then(() => {
+  waitCheckIn(v.visitId).then(() => call(fn, S.token, payload)).then(() => {
     delete S.pending[id]; saveChip(); saveBoot();
     toast(label + ' saved ✓', 'ok');
     if (S.view === 'store') renderStore();
@@ -1328,6 +1374,7 @@ function bgSave(v, task, fn, payload, label, val) {
 }
 function retrySave(id) {
   const p = S.pending && S.pending[id]; if (!p) return;
+  if (p.visit) return sendVisit(p.v, p.task, p.payload, p.label);
   const cur = S.view;
   bgSave(p.v, p.task, p.fn, p.payload, p.label, p.val);
   if (cur !== 'store') go(cur);
