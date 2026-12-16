@@ -236,6 +236,17 @@ body.pick #view{max-width:none;padding:0}
 .pk .who2{margin-top:14px;color:#5f5b54;font-size:12px}
 @media (max-width:560px){.pkb{grid-template-columns:1fr}.pkc{min-height:108px}}
 html:has(body.exec){background:#060a13}
+.bl{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.bl:last-child{border-bottom:0}
+.bl .n{color:#dbe3f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl .n small{display:block;color:var(--mu);font-size:11px}
+.bl .b{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bl .b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g),#ffe39a);box-shadow:0 0 10px rgba(232,196,104,.5);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bl .v{font-family:Prompt,Sarabun,sans-serif;color:#fff;text-align:right;white-space:nowrap;font-size:13px}
+.bl .v small{display:block;color:var(--mu);font-size:11px;font-family:Sarabun}
+.trend{width:100%;height:auto;max-height:260px;display:block}
+.trend text{fill:#8d97ab;font-size:10px;font-family:Sarabun}
+.bempty{color:#8d97ab;text-align:center;padding:30px 0}
 body.exec{background:#060a13;color:#e9edf5;overflow-x:hidden}
 .g3>*,.g2>*,.kp>*{min-width:0}
 body.exec #top{background:rgba(6,10,19,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
@@ -880,13 +891,14 @@ function renderChrome() {
 
 
 function go(view, arg) {
-  if (S.user && S.user.isExec) view = view === 'pick' ? 'pick' : 'dash';
+  if (S.user && S.user.isExec) view = (view === 'pick' || view === 'ba') ? view : 'dash';
   else if (view === 'dash') view = 'home';
   if (view !== 'dash') stopDash();
+  if (view !== 'ba') clearInterval(S.baTimer);
   S.view = view;
   window.scrollTo(0, 0);
   ({ home: renderHome, store: renderStore, checkin: () => renderCheck('in'), checkout: () => renderCheck('out'),
-     product: renderProduct, plano: renderPlano, posm: renderPosm, expiry: renderExpiry, dash: renderDash, pick: renderPick })[view](arg);
+     product: renderProduct, plano: renderPlano, posm: renderPosm, expiry: renderExpiry, sales: renderSales, dash: renderDash, pick: renderPick, ba: renderBA })[view](arg);
 }
 
 
@@ -984,6 +996,7 @@ function renderStore(key) {
       <a class="btn line sm" style="display:inline-flex;gap:6px;margin-top:12px;text-decoration:none;align-items:center" target="_blank" href="https:\/\/www.google.com\/maps\/search\/?api=1&query=${s.lat},${s.lng}">${ICON.pin} Navigate</a>
     </div>${body}${sticky}`;
 }
+const canSales = () => !!S.user && !S.user.isExec && !/^CVS/i.test(String(S.user.id || ''));
 function tasksHTML(v, canOut) {
   const pend = t => (S.pending || {})[v.visitId + '|' + t];
   const ck0 = on => on ? '<span class="ck donepill">✓ Done</span>' : '<span class="ck pill">To do</span>';
@@ -993,6 +1006,7 @@ function tasksHTML(v, canOut) {
     <button class="task ${v.product ? 'done' : ''}" onclick="go('product')"><div class="ic">🧴</div><div class="tn">Product Check</div><div class="ts">Stock • OOS • Price</div>${ck(v.product, 'product')}</button>
     <button class="task ${v.plano ? 'done' : ''}" onclick="go('plano')"><div class="ic">🗂️</div><div class="tn">Planogram</div><div class="ts">Compare to standard</div>${ck(v.plano, 'plano')}</button>
     <button class="task ${v.posm ? 'done' : ''}" onclick="go('posm')"><div class="ic">🪧</div><div class="tn">POSM</div><div class="ts">Point-of-sale materials</div>${ck(v.posm, 'posm')}</button>
+    ${canSales() ? `<button class="task ${v.sales ? 'done' : ''}" onclick="go('sales')"><div class="ic">💰</div><div class="tn">Sales</div><div class="ts">Units sold per SKU</div>${ck(v.sales, 'sales')}</button>` : ''}
     <button class="task exp" onclick="go('expiry')"><div class="ic">⏳</div><div class="tn">Near Expiry</div><div class="ts">Report only if found</div>${v.exp ? `<span class="ck exppill">${v.exp} reported</span>` : '<span class="ck pill">Optional</span>'}</button>
     ${canOut ? `<button class="task out wide" onclick="go('checkout')"><div class="ic">🚪</div><div class="tn">CHECK OUT</div><div class="ts">Photo + GPS</div></button>`
              : `<div class="task wide" style="opacity:.6"><div class="ic">✅</div><div class="tn">Checked out</div><div class="ts">${hm(v.checkOut)}</div></div>`}
@@ -1135,12 +1149,12 @@ function sendVisit(v, task, payload, label) {
 
 async function visitData(v) {
   if (S.vd[v.visitId]) return S.vd[v.visitId];
-  if (v.product || v.plano || v.posm || v.exp) {
+  if (v.product || v.plano || v.posm || v.exp || v.sales) {
     busy(true, 'Loading saved data...');
     try { S.vd[v.visitId] = await call('getVisitData', S.token, v.visitId); } finally { busy(false); }
     return S.vd[v.visitId];
   }
-  return { product:[], shelfPhotos:[], plano:null, posm:[], expiry:[] };
+  return { product:[], shelfPhotos:[], plano:null, posm:[], expiry:[], sales:[] };
 }
 async function renderProduct() {
   const v = curVisit(); if (!v) return go('store');
@@ -1387,6 +1401,60 @@ async function exSave() {
 }
 
 
+async function renderSales() {
+  const v = curVisit(); if (!v) return go('store');
+  if (!canSales()) return go('store');
+  const vd = await visitData(v);
+  const q = {};
+  S.boot.products.forEach(p => { const o = (vd.sales || []).find(x => String(x.no) === String(p.no)); q[p.no] = o ? (+o.qty || 0) : 0; });
+  S.sf = q;
+  $('#view').innerHTML = `<button class="back" onclick="go('store')"><span style="font-size:26px;line-height:1;margin-top:-3px">‹</span> Back</button>
+    <h2 class="pageh">Sales</h2>
+    <div class="muted small" style="margin-bottom:12px">Units sold today • ${esc(S.store.name || S.store.nameTh)}</div>
+    <div id="slist" onclick="sClick(event)" oninput="sInput(event)">${S.boot.products.map(p => sCard(p)).join('')}</div>
+    <div style="height:90px"></div>
+    <div class="stick"><div class="in" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted">Total</span><b id="stot"></b></div>
+      <button class="btn gold" onclick="sSave()">Save Sales</button></div></div>`;
+  sTot();
+}
+function sCard(p) {
+  const no = esc(p.no), n = S.sf[p.no] || 0;
+  return `<div class="pc ${n > 0 ? 'done' : ''}" id="sc-${no}" data-no="${no}">
+    <div class="pc-h">
+      ${p.img ? `<img class="pimg sm" src="${esc(p.img)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;pimg sm&quot;>NO IMG</div>'">` : '<div class="pimg sm">NO IMG</div>'}
+      <div class="grow"><div class="pc-name">${esc(p.short || p.en)}</div><div class="pc-sub">฿${p.price} • <span data-amt="${no}">฿${(n * (+p.price || 0)).toLocaleString()}</span></div></div>
+    </div>
+    <div class="pc-r"><span class="lbl grow">Units sold</span>
+      <div class="stp sm"><button data-act="dec">−</button><input type="number" inputmode="numeric" min="0" placeholder="0" value="${n || ''}"><button data-act="inc">+</button></div></div>
+  </div>`;
+}
+function sSet(no, n) {
+  n = Math.max(0, Math.round(+n || 0)); S.sf[no] = n;
+  const card = $('#sc-' + CSS.escape(no)); if (!card) return;
+  const p = S.boot.products.find(x => String(x.no) === String(no));
+  card.classList.toggle('done', n > 0);
+  card.querySelector('[data-amt]').textContent = '฿' + (n * (+p.price || 0)).toLocaleString();
+  sTot();
+}
+function sClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.pc'), no = card.dataset.no, inp = card.querySelector('input');
+  const n = (S.sf[no] || 0) + (b.dataset.act === 'inc' ? 1 : -1);
+  inp.value = Math.max(0, n) || ''; sSet(no, n); vib(8);
+}
+function sInput(e) { const card = e.target.closest('.pc'); if (card) sSet(card.dataset.no, e.target.value); }
+function sTot() {
+  let u = 0, a = 0;
+  S.boot.products.forEach(p => { const n = S.sf[p.no] || 0; u += n; a += n * (+p.price || 0); });
+  const el = $('#stot'); if (el) el.textContent = u + ' units • ฿' + a.toLocaleString();
+}
+async function sSave() {
+  const v = curVisit(); if (!v) return;
+  const items = S.boot.products.map(p => ({ no:p.no, name:p.en, qty:S.sf[p.no] || 0 }));
+  if (!items.some(i => i.qty > 0) && !(await confirmBox('No units sold for any SKU. Save as zero sales?', 'Save'))) return;
+  vdPatch(v, { sales: items.map(i => ({ no:i.no, qty:i.qty })) });
+  bgSave(v, 'sales', 'saveSales', { visitId:v.visitId, items }, 'Sales');
+}
 function vdPatch(v, patch) {
   S.vd[v.visitId] = Object.assign({ product:[], shelfPhotos:[], plano:null, posm:[], expiry:[] }, S.vd[v.visitId] || {}, patch);
 }
@@ -1450,7 +1518,7 @@ function renderPick() {
     <div class="sub">Retail execution • Merchandising • Beauty Advisor</div>
     <div class="pkb">
       <button class="pkc mer" onclick="openMer()"><div class="ic">🛒</div><div><div class="t">REPORT MER</div><div class="d">Check-in • Availability • Planogram • POSM • Near Expiry</div></div><div class="ar">›</div></button>
-      <button class="pkc ba" onclick="openBA()"><div class="ic">💄</div><div><div class="t">REPORT BA</div><div class="d">Beauty Advisor performance</div><span class="soon">COMING SOON</span></div><div class="ar">›</div></button>
+      <button class="pkc ba" onclick="openBA()"><div class="ic">💄</div><div><div class="t">REPORT BA</div><div class="d">Sales • Units • Top SKUs &amp; Stores</div></div><div class="ar">›</div></button>
     </div>
     ${String(S.token || '').indexOf('K:') === 0 ? '' : '<button class="out" onclick="doLogout()">Sign out</button>'}
     <div class="who2">${cl ? 'Client view' : 'Agency view'}</div>
@@ -1470,9 +1538,89 @@ function openMer() {
 }
 function openBA() {
   vib();
-  modal(`<div style="text-align:center"><div style="font-size:44px">💄</div><h3 style="margin:6px 0">REPORT BA</h3>
-    <p class="muted" style="margin:0 0 16px">This report is coming soon.</p>
-    <button class="btn gold" onclick="closeModal()">OK</button></div>`);
+  document.body.className = 'exec';
+  renderChrome();
+  go('ba');
+}
+const baht = n => '฿' + Math.round(+n || 0).toLocaleString();
+function renderBA() {
+  document.body.className = 'exec';
+  if ($('#top').classList.contains('hide')) renderChrome();
+  if (!S.bf) S.bf = { from:'', to:'', route:'', account:'', q:'1' };
+  if (!$('.space')) document.body.insertAdjacentHTML('afterbegin', '<div class="space"><div class="floor"></div></div><div class="loadbar" id="lbar"></div>');
+  $('#view').innerHTML = `<div class="dx">
+    <div class="hd"><h2>REPORT BA • Sales</h2><span class="live"><i></i>LIVE</span><span class="upd" id="bupd">Loading...</span></div>
+    <div class="panel" id="bfil"></div>
+    <div id="bbody">${skeleton()}</div></div>`;
+  const c = LS.get(KT + 'ba');
+  if (c) { try { const d = JSON.parse(c); if (d && d.kpi) { S.ba = d; drawBA(); } } catch (e) {} }
+  loadBA(false);
+  clearInterval(S.baTimer);
+  S.baTimer = setInterval(() => { if (!document.hidden && S.view === 'ba') loadBA(true); }, REFRESH_SEC * 1000);
+}
+let baReq = 0;
+async function loadBA(silent) {
+  const my = ++baReq; lbar(true);
+  try {
+    const d = await call('getBAReport', S.token, S.bf);
+    if (my !== baReq || S.view !== 'ba') return;
+    S.ba = d; S.bf = Object.assign(S.bf, d.filters);
+    LS.set(KT + 'ba', JSON.stringify(d));
+    drawBA();
+  } catch (e) { if (!silent) toast(e.message, 'err'); }
+  finally { lbar(false); }
+}
+function bSet(k, v) { S.bf[k] = v; S.bf.q = ''; loadBA(false); }
+function bQuick(n) {
+  const today = (S.ba && S.ba.today) || new Date().toISOString().slice(0, 10);
+  const t = new Date(today + 'T00:00:00Z');
+  S.bf.to = today; S.bf.q = String(n);
+  S.bf.from = n === 'm' ? today.slice(0, 8) + '01' : new Date(t.getTime() - (n - 1) * 864e5).toISOString().slice(0, 10);
+  loadBA(false);
+}
+function blRows(list, label, max) {
+  const top = Math.max(1, ...list.map(x => x.amount));
+  return list.length ? list.map(x => `<div class="bl"><div class="n">${label(x)}</div><div class="b"><i style="width:${Math.round(x.amount * 100 / top)}%"></i></div>
+    <div class="v">${baht(x.amount)}<small>${(+x.qty || 0).toLocaleString()} units</small></div></div>`).join('') : '<div class="bempty">No sales yet</div>';
+}
+function trendSVG(days) {
+  if (!days.length) return '<div class="bempty">No data</div>';
+  const W = 700, H = 220, pl = 8, pb = 22, top = Math.max(1, ...days.map(d => d.amount));
+  const bw = Math.min(64, (W - pl * 2) / days.length), x0 = (W - bw * days.length) / 2;
+  const step = Math.ceil(days.length / 10);
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe39a"/><stop offset="1" stop-color="#b8902f"/></linearGradient></defs>
+    ${days.map((d, i) => { const h = Math.max(d.amount ? 3 : 0, (H - pb - 14) * d.amount / top), x = x0 + i * bw + bw * 0.15;
+      return `<rect x="${x}" y="${H - pb - h}" width="${bw * 0.7}" height="${h}" rx="3" fill="url(#tg)"><title>${d.date}: ${baht(d.amount)} • ${d.qty} units</title></rect>` +
+        (i % step === 0 ? `<text x="${x + bw * 0.35}" y="${H - 6}" text-anchor="middle">${d.date.slice(8)}/${d.date.slice(5, 7)}</text>` : ''); }).join('')}
+  </svg>`;
+}
+function drawBA() {
+  const d = S.ba, f = S.bf, cl = d.view === 'client';
+  $('#bupd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + ' • auto-refresh every ' + REFRESH_SEC + 's';
+  const qb = (n, t) => `<button class="${f.q === String(n) ? 'on' : ''}" onclick="bQuick(${typeof n === 'string' ? `'${n}'` : n})">${t}</button>`;
+  $('#bfil').innerHTML = `<div class="dfil">
+    <div class="f"><label>FROM</label><input type="date" value="${esc(f.from)}" onchange="bSet('from',this.value)"></div>
+    <div class="f"><label>TO</label><input type="date" value="${esc(f.to)}" onchange="bSet('to',this.value)"></div>
+    <div class="f"><label>ROUTE</label><select onchange="bSet('route',this.value)"><option value="">All</option>${d.routes.map(r => `<option ${r === f.route ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    <div class="f"><label>ACCOUNT</label><select onchange="bSet('account',this.value)"><option value="">All</option>${d.accounts.map(r => `<option ${r === f.account ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    <div class="qk">${qb(1, 'Today')}${qb(7, '7 days')}${qb(30, '30 days')}${qb('m', 'This month')}<button onclick="loadBA(false)">↻</button></div></div>`;
+  const k = d.kpi;
+  $('#bbody').innerHTML = `<div class="kp">
+      <div class="k3 gold"><div><div class="l">Total Sales</div><div class="v">${baht(k.amount)}</div><div class="s">${f.from === f.to ? f.from : f.from + ' → ' + f.to}</div></div></div>
+      <div class="k3"><div><div class="l">Units Sold</div><div class="v">${(+k.qty).toLocaleString()} <small>units</small></div><div class="s">all SKUs</div></div></div>
+      <div class="k3"><div><div class="l">Stores with Sales</div><div class="v">${k.stores}</div><div class="s">${k.visits} visits reported</div></div></div>
+      <div class="k3 hero"><div><div class="l">Avg Sales / Store</div><div class="v">${baht(k.avg)}</div><div class="s">stores with sales</div></div></div>
+    </div>
+    <div class="panel"><h3>📈 Daily Sales<span class="sub">฿ per day</span></h3>${trendSVG(d.days)}</div>
+    <div class="g2">
+      <div class="panel"><h3>🧴 Sales by SKU<span class="sub">ranked by ฿</span></h3>${blRows(d.sku, x => esc(x.name))}</div>
+      <div class="panel"><h3>🏬 Sales by Account</h3>${blRows(d.accountsSales, x => `<span class="${accCls(x.account)}">${esc(x.account)}</span>`)}</div>
+    </div>
+    <div class="g2">
+      <div class="panel"><h3>🏆 Top Stores<span class="sub">top 30</span></h3>${blRows(d.stores, x => `${esc(x.store)}<small>${esc(x.account)} • ${esc(x.code)}</small>`)}</div>
+      ${cl ? '' : `<div class="panel"><h3>👤 Sales by BA<span class="sub">agency only</span></h3>${blRows(d.ba, x => `${esc(x.name || x.id)}<small>${esc(x.id)} • ${x.stores} stores</small>`)}</div>`}
+    </div>`;
 }
 function renderDash() {
   document.body.className = 'exec';
